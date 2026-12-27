@@ -45,7 +45,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with: {terraform_version: 1.10.5}
       - uses: azure/setup-kubectl@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.11"}
       - run: python -m pip install httpx
       - name: Configure kubeconfig
@@ -84,7 +84,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with: {terraform_version: 1.10.5}
       - uses: azure/setup-kubectl@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.11"}
       - run: python -m pip install httpx
       - name: Configure kubeconfig
@@ -107,7 +107,7 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.11"}
       - run: python -m pip install httpx
       - name: Verify live metrics, logs and alerts
@@ -140,7 +140,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.11"}
       - name: Install CPU training dependencies
         run: |
@@ -165,7 +165,7 @@ jobs:
     runs-on: [self-hosted, gpu]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.11"}
       - name: Install training and CUDA dependencies
         run: |
@@ -192,7 +192,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.11"}
       - name: Download staging evidence
         if: needs.cloud-staging.result == 'success'
