@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-20T21:00:02.008903+00:00",
+  "created_at": "2026-12-27T20:18:09.539219+00:00",
   "status": "pending_external_evidence",
   "maximal_criteria_evidence_complete": false,
   "checks": {
@@ -23,7 +23,7 @@
     "test_alert_accepted": false,
     "external_notification_verified": false,
     "airflow_pipeline": true,
-    "github_actions_run": false
+    "github_actions_run": true
   },
   "missing_evidence": [
     "staging_terraform_plan",
@@ -44,13 +44,12 @@
     "loki_logs",
     "alertmanager_reachable",
     "test_alert_accepted",
-    "external_notification_verified",
-    "github_actions_run"
+    "external_notification_verified"
   ],
   "integration_evidence": {
     "kubernetes_kind": false,
     "observability_local": false
   },
-  "github_run_id": "",
-  "github_run_url": ""
+  "github_run_id": "52162044433",
+  "github_run_url": "https://github.com/AlexBuQA/MLOps/actions/runs/52162044433"
 }
