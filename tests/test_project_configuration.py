@@ -61,7 +61,7 @@ def test_terraform_module_contract():
         == 2
     )
     assert kubernetes_resources.count("zone = local.node_group_zone") == 2
-    assert 'default     = "ru-central1-b"' in (
+    assert 'default     = "ru-central1-d"' in (
         ROOT / "infrastructure/environments/staging/variables.tf"
     ).read_text(encoding="utf-8")
     for environment in ["staging", "production"]:
