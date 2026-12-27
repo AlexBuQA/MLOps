@@ -166,3 +166,6 @@ def test_loki_and_nginx_contracts():
     assert 'proxy_set_header X-API-Key "${API_KEY}"' in nginx
     assert "NGINX_ENVSUBST_FILTER=API_KEY" in dockerfile
     assert "/etc/nginx/templates/default.conf.template" in dockerfile
+    deployment = (ROOT / "deployment/kubernetes/base/frontend.yaml").read_text(encoding="utf-8")
+    assert "name: nginx-conf, mountPath: /etc/nginx/conf.d" in deployment
+    assert "name: nginx-conf, emptyDir: {}" in deployment

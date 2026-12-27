@@ -28,7 +28,7 @@
 - GHCR imagePullSecrets, API key через Nginx envsubst без попадания в browser.
 - ConfigMap/Secret, Ingress, default-deny NetworkPolicy, HPA/PDB, Kustomize overlays.
 - Проверены 36 ресурсов staging/production overlays и 6 optional Istio resources: 0 invalid / 0 errors; отсутствующие CRD schemas пропущены явно. Redis ingress NetworkPolicy проверен отдельным semantic test.
-- Trainer записывает все outputs от non-root пользователя; Airflow image содержит DVC и kubectl; CI запускает backend/frontend smoke, полный trainer pipeline и DagBag import.
+- Trainer записывает все outputs от non-root пользователя; Airflow image содержит DVC и kubectl; CI запускает backend/frontend smoke, полный trainer pipeline и DagBag import. Frontend с read-only root filesystem получил отдельный `emptyDir` для генерируемого `/etc/nginx/conf.d/default.conf`.
 - `integration-kubernetes` дополнительно выполняет реальный kind rollout Redis/backend/frontend, authenticated smoke, HPA и Redis NetworkPolicy; evidence имеет `managed_kubernetes=false` и не выдается за cloud.
 
 ## 5. CI/CD
@@ -36,7 +36,7 @@
 - test/security/build/integration-kubernetes/integration-observability/staging/production/monitor jobs; оба integration job блокируют staging deploy при ошибке.
 - Ruff, pytest, ONNX, DVC, frontend, Terraform, Kubernetes, pip-audit и Trivy.
 - Lowercase GHCR namespace, immutable SHA, secrets создаются до rollout; deploy runners устанавливают Python/httpx для smoke.
-- Trivy action обновлен до v0.36.0; backend pip-audit чистый. Временные upstream exceptions для orjson, Pillow и двух неиспользуемых FastMCP-сценариев задокументированы со сроком пересмотра; остальные findings блокируют CI. Во всех Python runtime-образах setuptools/wheel обновлены до версий с исправленными vendored dependencies; image scan отделен от filesystem secret scan через `scanners: vuln`.
+- Trivy action обновлен до v0.36.0; backend pip-audit чистый. Временные upstream exceptions только для orjson и Pillow задокументированы со сроком пересмотра; остальные findings блокируют CI. Во всех Python runtime-образах setuptools/wheel обновлены до версий с исправленными vendored dependencies; image scan отделен от filesystem secret scan через `scanners: vuln`.
 - Authenticated smoke и post-deploy SLO: 5xx ratio 2%, p95 500 мс.
 - Rollback вызывается через `bash` и не зависит от executable bit.
 
@@ -62,7 +62,7 @@
 - Weekly retraining и hourly new-data/drift trigger.
 - Snapshot baseline, data contract, ONNX validation, quality gate, MLflow registration, candidate deployment, DVC push и optional active promotion.
 - `TriggerRule.ONE_FAILED` восстанавливает artifacts, registry и training metrics.
-- Airflow и ML/DVC dependencies разрешаются без конфликтующего global constraints; NumPy закреплен на совместимой версии. Для устранения resolver backtracking зафиксированы MLflow 3.19.0 и fastmcp 2.14.6, Uvicorn обновлен до совместимого 0.58.0; dry-run полного набора Airflow/train/DVC успешно завершен. Изолированные `pip check` и DagBag import обоих DAG выполнены успешно.
+- Airflow использует официальный `slim-2.10.5-python3.11` без ненужных Google/Snowflake providers; ML/DVC dependencies разрешаются без конфликтующего global constraints, NumPy закреплен на совместимой версии. Для устранения resolver backtracking зафиксирован MLflow 3.19.0 без optional MCP extra и FastMCP, Uvicorn обновлен до 0.58.0; dry-run полного набора Airflow/train/DVC успешно завершен. Изолированные `pip check` и DagBag import обоих DAG выполнены успешно.
 - HPA, Redis fail-open и CPU/GPU node groups.
 
 ## 9. Проверки
@@ -82,7 +82,7 @@
 | Kubernetes | 54 ресурса в base/staging/production: 48 valid, 0 invalid / 0 errors, 6 optional Istio CRD явно skipped; Redis backend→6379 разрешен |
 | Monitoring configs | promtool/amtool, Loki verify-config и Promtail check-syntax — passed; реальный local Alertmanager→webhook receiver test — passed (`reports/alert_webhook_test.json`) |
 | Containers | Hadolint — без findings; CI включает runtime smoke и полный trainer pipeline |
-| Security | Backend pip-audit — clean; train/DVC — только задокументированные временные upstream exceptions для Pillow/FastMCP/orjson до 2027-01-31, остальные findings blocking |
+| Security | Backend pip-audit — clean; train/DVC — только задокументированные временные upstream exceptions для Pillow/orjson до 2027-01-31, остальные findings blocking |
 | Compose/Actions/Dependabot | JSON Schema validation passed |
 | External acceptance | CPU evidence wrapper и отдельный GitHub cloud-cpu-benchmark job — passed; GPU negative path без evidence — passed; collector выдает pending при неполных данных |
 | CI integration | Kind rollout/HPA/NetworkPolicy/authenticated smoke и live observability/webhook receiver автоматизированы; отчеты изолированы от Managed Cloud/production evidence |

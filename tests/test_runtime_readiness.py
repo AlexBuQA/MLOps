@@ -56,6 +56,7 @@ def test_container_smoke_covers_trainer_and_airflow():
     assert "Run complete trainer image pipeline" in step_names
     assert "Verify Airflow dependencies and import DAGs" in step_names
     text = (ROOT / ".github/workflows/ci-cd.yml").read_text(encoding="utf-8")
+    assert "-e API_KEY=ci-smoke-key" in text
     assert "--add-host credit-scoring-api:127.0.0.1" in text
     assert "scanners: vuln" in text
 
@@ -65,6 +66,7 @@ def test_airflow_image_contains_dvc_and_kubectl():
     dag = (ROOT / "airflow/dags/retraining_dag.py").read_text(encoding="utf-8")
     assert "requirements/dvc.txt" in dockerfile
     assert "/usr/local/bin/kubectl" in dockerfile
+    assert "FROM apache/airflow:slim-2.10.5-python3.11" in dockerfile
     assert "apache-airflow==2.10.5" in dockerfile
     assert "setuptools==84.2.1" in dockerfile
     assert "wheel==0.46.3" in dockerfile

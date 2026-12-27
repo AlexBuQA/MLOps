@@ -16,11 +16,11 @@
 
 ## Dependency audit на 2026-12-27
 
-Backend requirements проходят `pip-audit` без известных уязвимостей. FastAPI обновлен до 0.168.3, Starlette — до 1.11.2, Uvicorn — до совместимого с FastMCP 0.58.0, PyTorch — до 2.13.0, NumPy закреплен на совместимой с Evidently/OpenCV версии 2.2.6.
+Backend requirements проходят `pip-audit` без известных уязвимостей. FastAPI обновлен до 0.168.3, Starlette — до 1.11.2, Uvicorn — до 0.58.0, PyTorch — до 2.13.0, NumPy закреплен на совместимой с Evidently/OpenCV версии 2.2.6.
 
 Training requirements транзитивно устанавливают Pillow 13.0.0 через Matplotlib. Для `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`) уязвимы все версии до 13.0.0 включительно; на дату проверки официальный PyPI предлагает только 13.0.0, а исправленного релиза ещё нет. Несуществующая версия 13.1.0 не закрепляется. Добавлен отдельный временный exception в `pip-audit` и `.trivyignore` **только до 2027-01-31**. Проект не вызывает `PIL.ImageMath`, не обрабатывает пользовательские TIFF и не выполняет уязвимые операции целочисленного деления/остатка; Pillow остается только в training/batch-контуре, production backend image его не содержит. При появлении исправленного релиза необходимо обновить зависимость и удалить exception досрочно.
 
-MLflow 3.19.0 требует `fastmcp<3`; закреплена совместимая версия 2.14.6. Исправленные релизы FastMCP 3.2.0+ пока несовместимы с этим ограничением MLflow. Для `PYSEC-2026-2475` (`CVE-2025-64340`, Windows-only command injection в `fastmcp install claude-code/gemini-cli`) и `PYSEC-2026-2476` (`CVE-2026-27124`, OAuth Proxy callback) добавлены отдельные exceptions **только до 2027-01-31**. Контейнеры Linux не выполняют уязвимые Windows CLI install-команды; FastMCP OAuth Proxy и GitHubProvider в проекте не настраиваются, MLflow используется только для tracking/registry. При появлении совместимого MLflow/FastMCP стека необходимо обновить зависимости и удалить exceptions досрочно.
+MLflow закреплен на версии 3.19.0 без optional extra `mcp`: FastMCP не устанавливается, поскольку проект использует только tracking/registry. Это устраняет связанные с FastMCP уязвимости без security exceptions.
 
 DVC через `dvc-data` использует orjson 3.13.0, для которого зарегистрированы `PYSEC-2026-4403/4404/4405/4406`. На дату проверки в официальном PyPI исправленного релиза нет. Это не скрывается: четыре ID внесены в `.trivyignore` и в отдельный `pip-audit` exception **только до 2027-01-31**. DVC выполняется лишь в controlled batch/Airflow-контуре с approved artifacts и не exposed как сетевой API; production backend image не содержит DVC/orjson. До истечения exception необходимо установить fixed upstream release либо пересмотреть риск и отключить DVC remote processing. Все остальные findings остаются blocking.
 

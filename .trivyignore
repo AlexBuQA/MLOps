@@ -9,7 +9,3 @@ PYSEC-2026-4406 exp:2027-01-31
 # Только training/batch-контур; production backend не содержит Pillow. Пересмотр до 2027-01-31.
 CVE-2026-137940 exp:2027-01-31
 
-# MLflow 3.19.0 требует fastmcp<3; fixed FastMCP 3.2.0 несовместим.
-# Windows CLI install и OAuth Proxy не используются. Пересмотр до 2027-01-31.
-CVE-2025-64340 exp:2027-01-31
-CVE-2026-27124 exp:2027-01-31

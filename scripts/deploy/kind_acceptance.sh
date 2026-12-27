@@ -10,9 +10,18 @@ REPORT=reports/evidence/kubernetes-kind.json
 PORT_FORWARD_PID=""
 
 cleanup() {
+  local status=$?
+  trap - EXIT
   if [[ -n "$PORT_FORWARD_PID" ]]; then
     kill "$PORT_FORWARD_PID" >/dev/null 2>&1 || true
   fi
+  if [[ "$status" -ne 0 ]] && kubectl get namespace "$NAMESPACE" >/dev/null 2>&1; then
+    kubectl -n "$NAMESPACE" get pods -o wide || true
+    kubectl -n "$NAMESPACE" logs deployment/credit-scoring-api --tail=120 || true
+    kubectl -n "$NAMESPACE" logs -l app=credit-scoring-frontend --tail=120 --prefix=true || true
+    kubectl -n "$NAMESPACE" describe pods -l app=credit-scoring-frontend || true
+  fi
+  exit "$status"
 }
 trap cleanup EXIT
 
