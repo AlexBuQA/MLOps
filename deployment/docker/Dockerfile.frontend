@@ -6,7 +6,7 @@ COPY frontend/js ./js
 COPY frontend/assets ./assets
 RUN node build.mjs
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 ENV NGINX_ENVSUBST_FILTER=API_KEY
 COPY frontend/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=builder /build/dist /usr/share/nginx/html
