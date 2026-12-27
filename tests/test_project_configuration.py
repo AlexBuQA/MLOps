@@ -57,8 +57,13 @@ def test_terraform_module_contract():
     )
     assert kubernetes_resources.count("subnet_id = var.subnet_ids[var.primary_zone]") == 1
     assert (
-        kubernetes_resources.count("subnet_ids         = [var.subnet_ids[var.primary_zone]]") == 2
+        kubernetes_resources.count("subnet_ids         = [var.subnet_ids[local.node_group_zone]]")
+        == 2
     )
+    assert kubernetes_resources.count("zone = local.node_group_zone") == 2
+    assert 'default     = "ru-central1-b"' in (
+        ROOT / "infrastructure/environments/staging/variables.tf"
+    ).read_text(encoding="utf-8")
     for environment in ["staging", "production"]:
         text = (ROOT / f"infrastructure/environments/{environment}/versions.tf").read_text()
         assert 'backend "s3"' in text

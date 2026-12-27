@@ -1,3 +1,7 @@
+locals {
+  node_group_zone = coalesce(var.node_group_zone, var.primary_zone)
+}
+
 resource "yandex_iam_service_account" "cluster" {
   name = "${var.cluster_name}-master"
 }
@@ -78,7 +82,7 @@ resource "yandex_kubernetes_node_group" "cpu" {
     platform_id = "standard-v3"
     network_interface {
       nat                = true
-      subnet_ids         = [var.subnet_ids[var.primary_zone]]
+      subnet_ids         = [var.subnet_ids[local.node_group_zone]]
       security_group_ids = [var.security_group_id]
     }
     resources {
@@ -107,7 +111,7 @@ resource "yandex_kubernetes_node_group" "cpu" {
 
   allocation_policy {
     location {
-      zone = var.primary_zone
+      zone = local.node_group_zone
     }
   }
 
@@ -134,7 +138,7 @@ resource "yandex_kubernetes_node_group" "gpu" {
     platform_id = "gpu-standard-v3"
     network_interface {
       nat                = true
-      subnet_ids         = [var.subnet_ids[var.primary_zone]]
+      subnet_ids         = [var.subnet_ids[local.node_group_zone]]
       security_group_ids = [var.security_group_id]
     }
     resources {
@@ -162,7 +166,7 @@ resource "yandex_kubernetes_node_group" "gpu" {
 
   allocation_policy {
     location {
-      zone = var.primary_zone
+      zone = local.node_group_zone
     }
   }
 }

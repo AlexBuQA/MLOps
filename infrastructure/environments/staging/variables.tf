@@ -21,6 +21,11 @@ variable "primary_zone" {
   type    = string
   default = "ru-central1-a"
 }
+variable "node_group_zone" {
+  type        = string
+  default     = "ru-central1-b"
+  description = "Node group zone; kept separate from the master zone for quota isolation"
+}
 variable "bucket_prefix" {
   type    = string
   default = "credit-scoring-change-me"

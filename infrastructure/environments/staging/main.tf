@@ -14,6 +14,7 @@ module "kubernetes" {
   subnet_ids        = module.network.subnet_ids
   security_group_id = module.network.security_group_id
   primary_zone      = var.primary_zone
+  node_group_zone   = var.node_group_zone
   cpu_min_nodes     = var.cpu_min_nodes
   cpu_max_nodes     = var.cpu_max_nodes
   cpu_cores         = var.cpu_cores

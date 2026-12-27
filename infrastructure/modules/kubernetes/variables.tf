@@ -48,3 +48,9 @@ variable "gpu_node_count" {
   type    = number
   default = 1
 }
+
+variable "node_group_zone" {
+  type        = string
+  default     = null
+  description = "Optional independent zone for CPU/GPU node groups when the master zone quota is exhausted"
+}
