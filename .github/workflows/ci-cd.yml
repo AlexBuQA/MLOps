@@ -39,7 +39,7 @@ jobs:
         run: python scripts/model_training/validate_onnx.py
       - name: Build frontend
         run: npm --prefix frontend run build
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.10.5
       - name: Terraform format
