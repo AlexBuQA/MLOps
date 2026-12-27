@@ -1,4 +1,4 @@
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /build
 COPY frontend/package.json frontend/build.mjs ./
 COPY frontend/index.html frontend/styles.css frontend/config.js ./
