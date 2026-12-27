@@ -9,3 +9,7 @@ updates:
   - package-ecosystem: docker
     directory: /deployment/docker
     schedule: {interval: weekly}
+    ignore:
+      # pyproject.toml supports Python >=3.11,<3.13; ONNX Runtime wheels lag new Python releases.
+      - dependency-name: python
+        versions: [">=3.13"]

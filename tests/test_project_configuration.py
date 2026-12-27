@@ -13,6 +13,14 @@ def test_all_yaml_documents_parse():
         list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
     for path in ROOT.rglob("*.yml"):
         list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
+    dependabot = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
+    docker_update = next(
+        update for update in dependabot["updates"] if update["package-ecosystem"] == "docker"
+    )
+    assert {
+        "dependency-name": "python",
+        "versions": [">=3.13"],
+    } in docker_update["ignore"]
 
 
 def test_dvc_covers_model_lifecycle():
