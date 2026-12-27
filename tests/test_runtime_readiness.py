@@ -32,6 +32,10 @@ def test_trainer_output_directories_are_writable():
         assert directory in chown
     compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
     assert compose["services"]["trainer"]["user"] == "${UID:-1000}:${GID:-1000}"
+    for name in ["backend", "trainer", "mlflow"]:
+        text = (ROOT / f"deployment/docker/Dockerfile.{name}").read_text(encoding="utf-8")
+        assert text.count("setuptools==84.2.1") == 2
+        assert text.count("wheel==0.46.3") == 2
 
 
 def test_deploy_jobs_install_smoke_dependencies():
@@ -51,6 +55,9 @@ def test_container_smoke_covers_trainer_and_airflow():
     step_names = {step.get("name") for step in build["steps"]}
     assert "Run complete trainer image pipeline" in step_names
     assert "Verify Airflow dependencies and import DAGs" in step_names
+    text = (ROOT / ".github/workflows/ci-cd.yml").read_text(encoding="utf-8")
+    assert "--add-host credit-scoring-api:127.0.0.1" in text
+    assert "scanners: vuln" in text
 
 
 def test_airflow_image_contains_dvc_and_kubectl():
@@ -59,6 +66,8 @@ def test_airflow_image_contains_dvc_and_kubectl():
     assert "requirements/dvc.txt" in dockerfile
     assert "/usr/local/bin/kubectl" in dockerfile
     assert "apache-airflow==2.10.5" in dockerfile
+    assert "setuptools==84.2.1" in dockerfile
+    assert "wheel==0.46.3" in dockerfile
     assert "constraints-2.10.5" not in dockerfile
     assert "pip check" in dockerfile
     assert "command -v dvc" in dag

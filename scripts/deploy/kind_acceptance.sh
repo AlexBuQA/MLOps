@@ -27,6 +27,7 @@ kind load docker-image --name "$CLUSTER_NAME" local/credit-scoring-frontend:kind
 
 # ServiceMonitor CRD нужен только для применения полного overlay в чистом kind.
 kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.79.2/example/prometheus-operator-crd/monitoring.coreos.com_servicemonitors.yaml
+kubectl apply -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.79.2/example/prometheus-operator-crd/monitoring.coreos.com_prometheusrules.yaml
 kubectl apply -k deployment/kubernetes/overlays/staging
 kubectl -n "$NAMESPACE" create secret docker-registry ghcr-pull-secret \
   --docker-server=ghcr.io --docker-username=kind --docker-password=not-used \

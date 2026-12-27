@@ -10,7 +10,8 @@ RUN apt-get update && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 USER airflow
 COPY --chown=airflow requirements/backend.txt requirements/train.txt requirements/dvc.txt /tmp/requirements/
-RUN pip install --no-cache-dir torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu && \
+RUN pip install --no-cache-dir --upgrade setuptools==84.2.1 wheel==0.46.3 && \
+    pip install --no-cache-dir torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir \
       apache-airflow==2.10.5 \
       -r /tmp/requirements/train.txt -r /tmp/requirements/dvc.txt && \

@@ -166,8 +166,11 @@ def test_cloud_apply_and_workflow_are_explicit():
     kind_script = (ROOT / "scripts/deploy/kind_acceptance.sh").read_text(encoding="utf-8")
     assert '"managed_kubernetes": False' in kind_script
     assert "rollout status deployment/credit-scoring-api" in kind_script
+    assert "monitoring.coreos.com_prometheusrules.yaml" in kind_script
     observability_script = (ROOT / "scripts/monitoring/observability_acceptance.sh").read_text(
         encoding="utf-8"
     )
     assert "--environment local" in observability_script
     assert "--notification-evidence" in observability_script
+    assert "chmod 0777 logs" in observability_script
+    assert "logs --tail=160 backend" in observability_script

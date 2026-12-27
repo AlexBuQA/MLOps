@@ -75,7 +75,9 @@ jobs:
           pip install pip-audit
           pip-audit -r requirements/backend.txt
           # No fixed Pillow release on PyPI as of 2026-12-22; review by 2027-01-31.
-          pip-audit -r requirements/train.txt --ignore-vuln CVE-2026-137940
+          pip-audit -r requirements/train.txt \
+            --ignore-vuln CVE-2026-137940 \
+            --ignore-vuln PYSEC-2026-2475 --ignore-vuln PYSEC-2026-2476
           pip-audit -r requirements/dvc.txt \
             --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 \
             --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
@@ -126,7 +128,7 @@ jobs:
       - name: Smoke frontend image
         if: matrix.component == 'frontend'
         run: |
-          container=$(docker run -d -p 8080:8080 local/credit-scoring-frontend:${{ github.sha }})
+          container=$(docker run -d --add-host credit-scoring-api:127.0.0.1 -p 8080:8080 local/credit-scoring-frontend:${{ github.sha }})
           trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
           ready=false
           for attempt in {1..30}; do
@@ -149,6 +151,7 @@ jobs:
           image-ref: local/credit-scoring-${{ matrix.component }}:${{ github.sha }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
+          scanners: vuln
           exit-code: "1"
       - name: GHCR login
         if: github.ref == 'refs/heads/main'

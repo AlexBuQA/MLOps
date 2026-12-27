@@ -8,11 +8,20 @@ REPORT=reports/evidence/observability-local.json
 RECEIPT=reports/evidence/notification.json
 
 cleanup() {
+  local status=$?
+  trap - EXIT
+  if [[ "$status" -ne 0 ]]; then
+    "${COMPOSE[@]}" ps || true
+    "${COMPOSE[@]}" logs --tail=160 backend || true
+  fi
   "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
+  exit "$status"
 }
 trap cleanup EXIT
 
 mkdir -p logs reports/evidence
+# Linux runners preserve host ownership; container UID 10001 must write application logs.
+chmod 0777 logs
 rm -f "$REPORT" "$RECEIPT"
 "${COMPOSE[@]}" up -d --build \
   backend redis prometheus alertmanager loki promtail notification-receiver

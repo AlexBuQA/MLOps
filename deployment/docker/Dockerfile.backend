@@ -5,7 +5,8 @@ WORKDIR /build
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 COPY requirements/backend.txt requirements/backend.txt
-RUN pip install --no-cache-dir -r requirements/backend.txt
+RUN pip install --no-cache-dir --upgrade setuptools==84.2.1 wheel==0.46.3 && \
+    pip install --no-cache-dir -r requirements/backend.txt
 
 # DVC доступен на отдельной стадии; секреты S3 передаются только во время сборки.
 FROM builder AS dvc
@@ -18,7 +19,8 @@ RUN if [ "$DVC_PULL" = "true" ]; then dvc config core.no_scm true && dvc pull; f
 FROM python:3.11-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/opt/venv/bin:$PATH" PYTHONPATH="/app/src"
 WORKDIR /app
-RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --no-create-home app
+RUN pip install --no-cache-dir --upgrade setuptools==84.2.1 wheel==0.46.3 && \
+    groupadd --gid 10001 app && useradd --uid 10001 --gid app --no-create-home app
 COPY --from=builder /opt/venv /opt/venv
 COPY --from=dvc /build/src ./src
 COPY --from=dvc /build/models ./models
