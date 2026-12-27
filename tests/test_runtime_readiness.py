@@ -72,7 +72,11 @@ def test_airflow_image_contains_dvc_and_kubectl():
     assert "apache-airflow==2.11.1" in requirements
     assert "KUBECTL_VERSION=v1.36.8" in dockerfile
     assert "DEBIAN_FRONTEND=noninteractive ACCEPT_EULA=Y apt-get dist-upgrade" in dockerfile
-    assert "PIP_USER=false python -m pip uninstall -y setuptools wheel" in dockerfile
+    assert "/usr/local/lib/python3.11/site-packages/setuptools" in dockerfile
+    assert "/usr/local/lib/python3.11/site-packages/setuptools-*.dist-info" in dockerfile
+    assert "/usr/local/lib/python3.11/site-packages/wheel" in dockerfile
+    assert "/usr/local/lib/python3.11/site-packages/wheel-*.dist-info" in dockerfile
+    assert "pip uninstall" not in dockerfile
     assert "rm -f /usr/bin/docker" in dockerfile
     assert "setuptools==84.2.1" in dockerfile
     assert "wheel==0.46.3" in dockerfile

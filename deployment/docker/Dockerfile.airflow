@@ -7,7 +7,11 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends ca-certificates=202* curl=7.88.1-10+* && \
     curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${TARGETARCH}/kubectl" && \
     chmod 0755 /usr/local/bin/kubectl && \
-    PIP_USER=false python -m pip uninstall -y setuptools wheel && \
+    rm -rf \
+      /usr/local/lib/python3.11/site-packages/setuptools \
+      /usr/local/lib/python3.11/site-packages/setuptools-*.dist-info \
+      /usr/local/lib/python3.11/site-packages/wheel \
+      /usr/local/lib/python3.11/site-packages/wheel-*.dist-info && \
     rm -f /usr/bin/docker && \
     mkdir -p /opt/airflow/project /opt/airflow/home && \
     chown -R airflow /opt/airflow/project /opt/airflow/home && \
