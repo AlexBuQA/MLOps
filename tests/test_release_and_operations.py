@@ -167,6 +167,7 @@ def test_loki_and_nginx_contracts():
     assert "NGINX_ENVSUBST_FILTER=API_KEY" in dockerfile
     assert "/etc/nginx/templates/default.conf.template" in dockerfile
     assert "nginx-unprivileged:1.31.7-alpine3.24" in dockerfile
+    assert "USER root\nRUN apk upgrade --no-cache" in dockerfile
     deployment = (ROOT / "deployment/kubernetes/base/frontend.yaml").read_text(encoding="utf-8")
     assert "name: nginx-conf, mountPath: /etc/nginx/conf.d" in deployment
     assert "name: nginx-conf, emptyDir: {}" in deployment

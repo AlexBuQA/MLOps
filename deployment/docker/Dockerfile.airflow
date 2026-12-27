@@ -3,7 +3,7 @@ ARG TARGETARCH=amd64
 ARG KUBECTL_VERSION=v1.36.8
 USER root
 RUN apt-get update && \
-    apt-get dist-upgrade -y --no-install-recommends && \
+    DEBIAN_FRONTEND=noninteractive ACCEPT_EULA=Y apt-get dist-upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends ca-certificates=202* curl=7.88.1-10+* && \
     curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${TARGETARCH}/kubectl" && \
     chmod 0755 /usr/local/bin/kubectl && \
