@@ -4,3 +4,7 @@ PYSEC-2026-4403 exp:2027-01-31
 PYSEC-2026-4404 exp:2027-01-31
 PYSEC-2026-4405 exp:2027-01-31
 PYSEC-2026-4406 exp:2027-01-31
+
+# Pillow <=13.0.0: fixed release отсутствует в PyPI на 2026-12-22; проект не использует ImageMath.
+# Только training/batch-контур; production backend не содержит Pillow. Пересмотр до 2027-01-31.
+CVE-2026-137940 exp:2027-01-31

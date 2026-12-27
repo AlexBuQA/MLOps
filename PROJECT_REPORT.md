@@ -36,7 +36,7 @@
 - test/security/build/integration-kubernetes/integration-observability/staging/production/monitor jobs; оба integration job блокируют staging deploy при ошибке.
 - Ruff, pytest, ONNX, DVC, frontend, Terraform, Kubernetes, pip-audit и Trivy.
 - Lowercase GHCR namespace, immutable SHA, secrets создаются до rollout; deploy runners устанавливают Python/httpx для smoke.
-- Trivy action обновлен до v0.36.0; filesystem scan завершился с нулем blocking findings, backend/train pip-audit чистые; временный upstream exception для orjson задокументирован со сроком пересмотра.
+- Trivy action обновлен до v0.36.0; backend pip-audit чистый. Временные upstream exceptions для orjson и Pillow (исправленных релизов в PyPI на 2026-12-22 нет) задокументированы со сроком пересмотра; остальные findings блокируют CI.
 - Authenticated smoke и post-deploy SLO: 5xx ratio 2%, p95 500 мс.
 - Rollback вызывается через `bash` и не зависит от executable bit.
 
@@ -82,7 +82,7 @@
 | Kubernetes | 54 ресурса в base/staging/production: 48 valid, 0 invalid / 0 errors, 6 optional Istio CRD явно skipped; Redis backend→6379 разрешен |
 | Monitoring configs | promtool/amtool, Loki verify-config и Promtail check-syntax — passed; реальный local Alertmanager→webhook receiver test — passed (`reports/alert_webhook_test.json`) |
 | Containers | Hadolint — без findings; CI включает runtime smoke и полный trainer pipeline |
-| Security | Trivy filesystem — 0 blocking findings; backend/train pip-audit — clean |
+| Security | Backend pip-audit — clean; train/DVC — только задокументированные временные upstream exceptions для Pillow/orjson до 2027-01-31, остальные findings blocking |
 | Compose/Actions/Dependabot | JSON Schema validation passed |
 | External acceptance | CPU evidence wrapper и отдельный GitHub cloud-cpu-benchmark job — passed; GPU negative path без evidence — passed; collector выдает pending при неполных данных |
 | CI integration | Kind rollout/HPA/NetworkPolicy/authenticated smoke и live observability/webhook receiver автоматизированы; отчеты изолированы от Managed Cloud/production evidence |

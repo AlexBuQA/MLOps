@@ -50,7 +50,7 @@ jobs:
             terraform -chdir="$dir" init -backend=false -input=false
             terraform -chdir="$dir" validate
           done
-      - uses: actions/setup-kubectl@v4
+      - uses: azure/setup-kubectl@v4
       - name: Validate Kubernetes overlays
         run: |
           kubectl kustomize deployment/kubernetes/overlays/staging > /tmp/staging.yaml
@@ -74,7 +74,8 @@ jobs:
         run: |
           pip install pip-audit
           pip-audit -r requirements/backend.txt
-          pip-audit -r requirements/train.txt
+          # No fixed Pillow release on PyPI as of 2026-12-22; review by 2027-01-31.
+          pip-audit -r requirements/train.txt --ignore-vuln CVE-2026-137940
           pip-audit -r requirements/dvc.txt \
             --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 \
             --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
@@ -175,7 +176,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: python -m pip install httpx
-      - uses: actions/setup-kubectl@v4
+      - uses: azure/setup-kubectl@v4
       - uses: helm/kind-action@v1.12.0
         with:
           cluster_name: credit-scoring-ci
@@ -222,7 +223,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: python -m pip install --disable-pip-version-check httpx
-      - uses: actions/setup-kubectl@v4
+      - uses: azure/setup-kubectl@v4
       - name: Normalize GHCR namespace
         run: echo "GHCR_OWNER=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
       - name: Kubeconfig
@@ -264,7 +265,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: python -m pip install --disable-pip-version-check httpx
-      - uses: actions/setup-kubectl@v4
+      - uses: azure/setup-kubectl@v4
       - name: Normalize GHCR namespace
         run: echo "GHCR_OWNER=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
       - name: Kubeconfig
@@ -304,7 +305,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - uses: actions/setup-kubectl@v4
+      - uses: azure/setup-kubectl@v4
       - run: pip install httpx
       - name: Verify release SLO
         run: python scripts/deploy/verify_release.py --url "${{ vars.PRODUCTION_URL }}" --prometheus "${{ vars.PROMETHEUS_URL }}" --checks 3 --interval 20 --api-key "${{ secrets.PRODUCTION_API_KEY }}"

@@ -13,9 +13,11 @@
 - Frontend security headers, отсутствие browser persistence и внешних трекеров; шрифты хранятся локально.
 - Пароль Grafana обязателен при включенном Terraform monitoring и должен содержать минимум 16 символов; небезопасный production default удален.
 
-## Dependency audit на 2026-12-21
+## Dependency audit на 2026-12-22
 
-Backend и training requirements проходят `pip-audit` без известных уязвимостей. FastAPI обновлен до 0.168.3, Starlette — до 1.11.2, PyTorch — до 2.13.0, NumPy закреплен на совместимой с Evidently/OpenCV версии 2.2.6.
+Backend requirements проходят `pip-audit` без известных уязвимостей. FastAPI обновлен до 0.168.3, Starlette — до 1.11.2, PyTorch — до 2.13.0, NumPy закреплен на совместимой с Evidently/OpenCV версии 2.2.6.
+
+Training requirements транзитивно устанавливают Pillow 13.0.0 через Matplotlib. Для `CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`) уязвимы все версии до 13.0.0 включительно; на дату проверки официальный PyPI предлагает только 13.0.0, а исправленного релиза ещё нет. Несуществующая версия 13.1.0 не закрепляется. Добавлен отдельный временный exception в `pip-audit` и `.trivyignore` **только до 2027-01-31**. Проект не вызывает `PIL.ImageMath`, не обрабатывает пользовательские TIFF и не выполняет уязвимые операции целочисленного деления/остатка; Pillow остается только в training/batch-контуре, production backend image его не содержит. При появлении исправленного релиза необходимо обновить зависимость и удалить exception досрочно.
 
 DVC через `dvc-data` использует orjson 3.13.0, для которого зарегистрированы `PYSEC-2026-4403/4404/4405/4406`. На дату проверки в официальном PyPI исправленного релиза нет. Это не скрывается: четыре ID внесены в `.trivyignore` и в отдельный `pip-audit` exception **только до 2027-01-31**. DVC выполняется лишь в controlled batch/Airflow-контуре с approved artifacts и не exposed как сетевой API; production backend image не содержит DVC/orjson. До истечения exception необходимо установить fixed upstream release либо пересмотреть риск и отключить DVC remote processing. Все остальные findings остаются blocking.
 

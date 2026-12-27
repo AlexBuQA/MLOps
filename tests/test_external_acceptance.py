@@ -159,6 +159,10 @@ def test_cloud_apply_and_workflow_are_explicit():
     assert {"integration-kubernetes", "integration-observability"} <= set(ci["jobs"])
     assert "integration-kubernetes" in ci["jobs"]["deploy-staging"]["needs"]
     assert "integration-observability" in ci["jobs"]["deploy-staging"]["needs"]
+    for name in ["ci-cd.yml", "external-acceptance.yml"]:
+        text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+        assert "actions/setup-kubectl@v4" not in text
+        assert "azure/setup-kubectl@v4" in text
     kind_script = (ROOT / "scripts/deploy/kind_acceptance.sh").read_text(encoding="utf-8")
     assert '"managed_kubernetes": False' in kind_script
     assert "rollout status deployment/credit-scoring-api" in kind_script
