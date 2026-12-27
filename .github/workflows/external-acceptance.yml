@@ -1,0 +1,227 @@
+name: external-acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Разрешить Terraform apply (также требуется CONFIRM_APPLY=YES)"
+        type: boolean
+        default: false
+      run_gpu:
+        description: "Запустить benchmark на self-hosted GPU runner"
+        type: boolean
+        default: false
+      gpu_label:
+        description: "Метка GPU evidence"
+        type: string
+        default: yc-gpu-1x
+      gpu_instance_type:
+        description: "Тип GPU-инстанса"
+        type: string
+        default: gpu-standard-v3
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      TF_VAR_yc_token: ${{ secrets.YC_IAM_TOKEN }}
+      TF_VAR_cloud_id: ${{ vars.YC_CLOUD_ID }}
+      TF_VAR_folder_id: ${{ vars.YC_FOLDER_ID }}
+      TF_VAR_api_allowed_cidrs: ${{ vars.API_ALLOWED_CIDRS }}
+      TF_VAR_bucket_prefix: ${{ vars.BUCKET_PREFIX }}
+      TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      SERVICE_URL: ${{ vars.STAGING_URL }}
+      API_KEY: ${{ secrets.STAGING_API_KEY }}
+      APPLY: ${{ inputs.apply }}
+      CONFIRM_APPLY: ${{ inputs.apply && 'YES' || 'NO' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: 1.10.5}
+      - uses: actions/setup-kubectl@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python -m pip install httpx
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "${{ secrets.KUBECONFIG_STAGING }}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: Validate staging cloud and deployment
+        run: bash scripts/deploy/cloud_acceptance.sh staging
+      - name: Upload staging evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-staging-evidence
+          path: reports/evidence/cloud-staging.json
+          if-no-files-found: error
+
+  cloud-production:
+    needs: cloud-staging
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      TF_VAR_yc_token: ${{ secrets.YC_IAM_TOKEN }}
+      TF_VAR_cloud_id: ${{ vars.YC_CLOUD_ID }}
+      TF_VAR_folder_id: ${{ vars.YC_FOLDER_ID }}
+      TF_VAR_api_allowed_cidrs: ${{ vars.API_ALLOWED_CIDRS }}
+      TF_VAR_bucket_prefix: ${{ vars.BUCKET_PREFIX }}
+      TF_VAR_grafana_admin_password: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      SERVICE_URL: ${{ vars.PRODUCTION_URL }}
+      API_KEY: ${{ secrets.PRODUCTION_API_KEY }}
+      APPLY: ${{ inputs.apply }}
+      CONFIRM_APPLY: ${{ inputs.apply && 'YES' || 'NO' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: 1.10.5}
+      - uses: actions/setup-kubectl@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python -m pip install httpx
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "${{ secrets.KUBECONFIG_PRODUCTION }}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: Validate production cloud and deployment
+        run: bash scripts/deploy/cloud_acceptance.sh production
+      - name: Upload production evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-production-evidence
+          path: reports/evidence/cloud-production.json
+          if-no-files-found: error
+
+  observability:
+    needs: cloud-production
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python -m pip install httpx
+      - name: Verify live metrics, logs and alerts
+        env:
+          PROMETHEUS_URL: ${{ vars.PROMETHEUS_URL }}
+          LOKI_URL: ${{ vars.LOKI_URL }}
+          ALERTMANAGER_URL: ${{ vars.ALERTMANAGER_URL }}
+          LOKI_QUERY: ${{ vars.LOKI_QUERY }}
+          NOTIFICATION_EVIDENCE_JSON: ${{ vars.NOTIFICATION_EVIDENCE_JSON }}
+        run: |
+          mkdir -p reports/evidence
+          args=()
+          if [ -n "$NOTIFICATION_EVIDENCE_JSON" ]; then
+            printf '%s' "$NOTIFICATION_EVIDENCE_JSON" > reports/evidence/notification.json
+            args=(--notification-evidence reports/evidence/notification.json)
+          fi
+          query="${LOKI_QUERY:-sum(count_over_time({job=\"credit_scoring_api\"}[15m]))}"
+          python scripts/monitoring/verify_observability.py \
+            --prometheus "$PROMETHEUS_URL" --loki "$LOKI_URL" \
+            --alertmanager "$ALERTMANAGER_URL" --loki-query "$query" \
+            --send-test-alert "${args[@]}"
+      - name: Upload observability evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: observability-evidence
+          path: reports/evidence/observability-production.json
+          if-no-files-found: error
+
+  cloud-cpu-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install CPU training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements/train.txt
+      - name: Measure actual cloud CPU benchmark
+        run: |
+          python scripts/model_training/benchmark_instance.py \
+            --device cpu --label github-cpu-2vcpu \
+            --cloud-provider github-actions \
+            --instance-type ubuntu-latest --overwrite
+      - name: Upload cloud CPU evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-cpu-benchmark-evidence
+          path: reports/instances/github-cpu-2vcpu.json
+          if-no-files-found: error
+
+  gpu-benchmark:
+    if: inputs.run_gpu
+    runs-on: [self-hosted, gpu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install training and CUDA dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements/train.txt
+          pip uninstall -y onnxruntime
+          pip install 'onnxruntime-gpu>=1.20,<2'
+      - name: Measure actual GPU benchmark
+        run: |
+          python scripts/model_training/benchmark_instance.py \
+            --device gpu --label "${{ inputs.gpu_label }}" \
+            --instance-type "${{ inputs.gpu_instance_type }}" \
+            --cloud-provider yandex --overwrite
+      - name: Upload GPU evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpu-benchmark-evidence
+          path: reports/instances/${{ inputs.gpu_label }}.json
+          if-no-files-found: error
+
+  finalize:
+    if: always()
+    needs: [cloud-staging, cloud-production, observability, cloud-cpu-benchmark, gpu-benchmark]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Download staging evidence
+        if: needs.cloud-staging.result == 'success'
+        uses: actions/download-artifact@v4
+        with: {name: cloud-staging-evidence, path: reports/evidence}
+      - name: Download production evidence
+        if: needs.cloud-production.result == 'success'
+        uses: actions/download-artifact@v4
+        with: {name: cloud-production-evidence, path: reports/evidence}
+      - name: Download observability evidence
+        if: needs.observability.result == 'success'
+        uses: actions/download-artifact@v4
+        with: {name: observability-evidence, path: reports/evidence}
+      - name: Download cloud CPU evidence
+        if: needs.cloud-cpu-benchmark.result == 'success'
+        uses: actions/download-artifact@v4
+        with: {name: cloud-cpu-benchmark-evidence, path: reports/instances}
+      - name: Download GPU evidence
+        if: inputs.run_gpu && needs.gpu-benchmark.result == 'success'
+        uses: actions/download-artifact@v4
+        with: {name: gpu-benchmark-evidence, path: reports/instances}
+      - name: Evaluate complete acceptance evidence
+        env:
+          GITHUB_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python scripts/deploy/collect_acceptance.py
+      - name: Upload final acceptance status
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-acceptance-status
+          path: reports/evidence/final_acceptance.json
+          if-no-files-found: error

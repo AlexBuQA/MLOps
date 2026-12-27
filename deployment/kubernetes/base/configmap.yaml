@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: credit-scoring-config
+data:
+  APP_ENV: production
+  MODEL_PATH: /app/models/trained/model.onnx
+  CANDIDATE_MODEL_PATH: /app/models/trained/model.quant.onnx
+  METADATA_PATH: /app/models/metadata.json
+  DRIFT_SUMMARY_PATH: /app/reports/drift_summary.json
+  CANARY_PERCENT: "10"
+  DECISION_THRESHOLD: "0.50"
+  REDIS_URL: redis://redis:6379/0
+  REDIS_ENABLED: "true"
+  ORT_INTRA_THREADS: "2"
+  ORT_INTER_THREADS: "1"
+  LOG_LEVEL: INFO
+  LOG_FILE: /tmp/app.log
+  CORS_ORIGINS: https://credit-scoring.example.com

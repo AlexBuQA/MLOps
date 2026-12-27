@@ -1,0 +1,28 @@
+{
+  "created_at": "2026-12-20T20:08:20.173585+00:00",
+  "url": "http://127.0.0.1:8010",
+  "requests": 300,
+  "concurrency": 20,
+  "successful": 300,
+  "failed": 0,
+  "status_codes": {
+    "200": 300
+  },
+  "wall_time_seconds": 0.46744121100073244,
+  "throughput_rps": 641.7919364827461,
+  "latency_ms": {
+    "p50": 227.60425000024043,
+    "p95": 395.8616740497746,
+    "p99": 407.5698207001369,
+    "mean": 227.70119188331591
+  },
+  "decisions": {
+    "reject": 204,
+    "approve": 26,
+    "manual_review": 70
+  },
+  "variants": {
+    "active": 267,
+    "candidate": 33
+  }
+}

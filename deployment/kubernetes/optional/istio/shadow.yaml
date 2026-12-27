@@ -1,0 +1,16 @@
+# Альтернатива canary.yaml: 100% ответов от active, зеркалирование 10% запросов candidate.
+# Не применяйте одновременно с canary.yaml.
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: credit-scoring
+  namespace: credit-scoring
+spec:
+  hosts: [credit-scoring-api]
+  http:
+    - name: shadow
+      route:
+        - destination: {host: credit-scoring-api, subset: active}
+          weight: 100
+      mirror: {host: credit-scoring-api, subset: candidate}
+      mirrorPercentage: {value: 10.0}

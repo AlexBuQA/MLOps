@@ -1,0 +1,317 @@
+name: build-test-deploy-monitor
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: credit-scoring-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Validate and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements/dev.txt -r requirements/dvc.txt
+      - name: Lint
+        run: ruff check src scripts tests
+      - name: Unit and integration tests
+        run: pytest --cov=src --cov-report=xml
+      - name: Validate DVC graph
+        run: dvc dag
+      - name: Validate ONNX artifacts
+        run: python scripts/model_training/validate_onnx.py
+      - name: Build frontend
+        run: npm --prefix frontend run build
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+      - name: Terraform format
+        run: terraform fmt -check -recursive infrastructure
+      - name: Terraform validate
+        run: |
+          for dir in infrastructure/bootstrap infrastructure/environments/staging infrastructure/environments/production; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
+      - uses: actions/setup-kubectl@v4
+      - name: Validate Kubernetes overlays
+        run: |
+          kubectl kustomize deployment/kubernetes/overlays/staging > /tmp/staging.yaml
+          kubectl kustomize deployment/kubernetes/overlays/production > /tmp/production.yaml
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar -xz kubeconform
+          ./kubeconform -strict -summary -ignore-missing-schemas /tmp/staging.yaml /tmp/production.yaml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: coverage.xml
+          if-no-files-found: ignore
+
+  security:
+    name: Security scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Dependency audit
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements/backend.txt
+          pip-audit -r requirements/train.txt
+          pip-audit -r requirements/dvc.txt \
+            --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
+      - name: Filesystem vulnerability and secret scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          trivy-config: trivy.yaml
+
+  build:
+    name: Build and scan ${{ matrix.component }}
+    runs-on: ubuntu-latest
+    needs: [test, security]
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend, frontend, trainer, airflow]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Normalize GHCR image name
+        run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/credit-scoring-${{ matrix.component }}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - name: Build local image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployment/docker/Dockerfile.${{ matrix.component }}
+          load: true
+          push: false
+          tags: local/credit-scoring-${{ matrix.component }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
+      - name: Smoke backend image
+        if: matrix.component == 'backend'
+        run: |
+          container=$(docker run -d -p 8000:8000 local/credit-scoring-backend:${{ github.sha }})
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          ready=false
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:8000/health/ready; then ready=true; break; fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then docker logs "$container"; exit 1; fi
+      - name: Smoke frontend image
+        if: matrix.component == 'frontend'
+        run: |
+          container=$(docker run -d -p 8080:8080 local/credit-scoring-frontend:${{ github.sha }})
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          ready=false
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:8080/ >/dev/null; then ready=true; break; fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then docker logs "$container"; exit 1; fi
+      - name: Run complete trainer image pipeline
+        if: matrix.component == 'trainer'
+        run: docker run --rm -e MODEL_VERSION=ci-${{ github.sha }} local/credit-scoring-trainer:${{ github.sha }}
+      - name: Verify Airflow dependencies and import DAGs
+        if: matrix.component == 'airflow'
+        run: |
+          docker run --rm --entrypoint sh local/credit-scoring-airflow:${{ github.sha }} -c 'dvc version && kubectl version --client'
+          docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD:/opt/airflow/project:ro" --entrypoint python local/credit-scoring-airflow:${{ github.sha }} -c "from airflow.models import DagBag; bag = DagBag('/opt/airflow/project/airflow/dags', include_examples=False); assert not bag.import_errors, bag.import_errors; assert {'credit_scoring_retraining', 'credit_scoring_drift_monitor'} <= set(bag.dags)"
+      - name: Image vulnerability scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: local/credit-scoring-${{ matrix.component }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: GHCR login
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push immutable and latest tags
+        if: github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployment/docker/Dockerfile.${{ matrix.component }}
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }},${{ env.IMAGE }}:latest
+          cache-from: type=gha,scope=${{ matrix.component }}
+
+  integration-kubernetes:
+    name: Ephemeral Kubernetes rollout and smoke
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python -m pip install httpx
+      - uses: actions/setup-kubectl@v4
+      - uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: credit-scoring-ci
+          wait: 120s
+      - name: Verify real rollout, HPA, NetworkPolicy and authenticated smoke
+        run: bash scripts/deploy/kind_acceptance.sh
+      - name: Upload Kubernetes integration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kubernetes-kind-evidence
+          path: reports/evidence/kubernetes-kind.json
+          if-no-files-found: ignore
+
+  integration-observability:
+    name: Live observability and webhook delivery
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python -m pip install httpx
+      - name: Verify real metrics, logs, Alertmanager and external receiver
+        run: bash scripts/monitoring/observability_acceptance.sh
+      - name: Upload observability integration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: observability-local-evidence
+          path: |
+            reports/evidence/observability-local.json
+            reports/evidence/notification.json
+          if-no-files-found: ignore
+
+  deploy-staging:
+    name: Deploy staging
+    runs-on: ubuntu-latest
+    needs: [build, integration-kubernetes, integration-observability]
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python -m pip install --disable-pip-version-check httpx
+      - uses: actions/setup-kubectl@v4
+      - name: Normalize GHCR namespace
+        run: echo "GHCR_OWNER=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+      - name: Kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "${{ secrets.KUBECONFIG_STAGING }}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: Apply overlay and images
+        run: |
+          kubectl apply -k deployment/kubernetes/overlays/staging
+      - name: Configure registry and API secrets
+        env:
+          API_KEY_VALUE: ${{ secrets.STAGING_API_KEY }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+        run: |
+          if [ -z "$GHCR_READ_TOKEN" ]; then echo "GHCR_READ_TOKEN is required" >&2; exit 1; fi
+          kubectl -n credit-scoring-staging create secret docker-registry ghcr-pull-secret --docker-server=ghcr.io --docker-username="${{ github.actor }}" --docker-password="$GHCR_READ_TOKEN" --dry-run=client -o yaml | kubectl apply -f -
+          if [ -n "$API_KEY_VALUE" ]; then kubectl -n credit-scoring-staging create secret generic credit-scoring-secrets --from-literal=API_KEY="$API_KEY_VALUE" --dry-run=client -o yaml | kubectl apply -f -; fi
+      - name: Roll out staging images
+        run: |
+          kubectl -n credit-scoring-staging set image deployment/credit-scoring-api api=ghcr.io/${{ env.GHCR_OWNER }}/credit-scoring-backend:${{ github.sha }}
+          kubectl -n credit-scoring-staging set image deployment/credit-scoring-frontend frontend=ghcr.io/${{ env.GHCR_OWNER }}/credit-scoring-frontend:${{ github.sha }}
+          kubectl -n credit-scoring-staging rollout status deployment/credit-scoring-api --timeout=240s
+          kubectl -n credit-scoring-staging rollout status deployment/credit-scoring-frontend --timeout=240s
+      - name: Staging smoke test
+        run: python scripts/deploy/smoke_test.py --url "${{ vars.STAGING_URL }}" --api-key "${{ secrets.STAGING_API_KEY }}"
+      - name: Rollback failed staging
+        if: failure()
+        run: bash scripts/deploy/rollback.sh credit-scoring-staging credit-scoring-api
+
+  deploy-production:
+    name: Deploy production
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python -m pip install --disable-pip-version-check httpx
+      - uses: actions/setup-kubectl@v4
+      - name: Normalize GHCR namespace
+        run: echo "GHCR_OWNER=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+      - name: Kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "${{ secrets.KUBECONFIG_PRODUCTION }}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: Apply production
+        run: |
+          kubectl apply -k deployment/kubernetes/overlays/production
+      - name: Configure registry and API secrets
+        env:
+          API_KEY_VALUE: ${{ secrets.PRODUCTION_API_KEY }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+        run: |
+          if [ -z "$API_KEY_VALUE" ] || [ -z "$GHCR_READ_TOKEN" ]; then echo "PRODUCTION_API_KEY and GHCR_READ_TOKEN are required" >&2; exit 1; fi
+          kubectl -n credit-scoring-production create secret docker-registry ghcr-pull-secret --docker-server=ghcr.io --docker-username="${{ github.actor }}" --docker-password="$GHCR_READ_TOKEN" --dry-run=client -o yaml | kubectl apply -f -
+          kubectl -n credit-scoring-production create secret generic credit-scoring-secrets --from-literal=API_KEY="$API_KEY_VALUE" --dry-run=client -o yaml | kubectl apply -f -
+      - name: Roll out production images
+        run: |
+          kubectl -n credit-scoring-production set image deployment/credit-scoring-api api=ghcr.io/${{ env.GHCR_OWNER }}/credit-scoring-backend:${{ github.sha }}
+          kubectl -n credit-scoring-production set image deployment/credit-scoring-frontend frontend=ghcr.io/${{ env.GHCR_OWNER }}/credit-scoring-frontend:${{ github.sha }}
+          kubectl -n credit-scoring-production rollout status deployment/credit-scoring-api --timeout=300s
+          kubectl -n credit-scoring-production rollout status deployment/credit-scoring-frontend --timeout=300s
+      - name: Production smoke test
+        run: python scripts/deploy/smoke_test.py --url "${{ vars.PRODUCTION_URL }}" --api-key "${{ secrets.PRODUCTION_API_KEY }}"
+      - name: Rollback failed production
+        if: failure()
+        run: bash scripts/deploy/rollback.sh credit-scoring-production credit-scoring-api
+
+  monitor:
+    name: Post-deploy monitor
+    runs-on: ubuntu-latest
+    needs: deploy-production
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-kubectl@v4
+      - run: pip install httpx
+      - name: Verify release SLO
+        run: python scripts/deploy/verify_release.py --url "${{ vars.PRODUCTION_URL }}" --prometheus "${{ vars.PROMETHEUS_URL }}" --checks 3 --interval 20 --api-key "${{ secrets.PRODUCTION_API_KEY }}"
+      - name: Automatic rollback on SLO failure
+        if: failure()
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "${{ secrets.KUBECONFIG_PRODUCTION }}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+          bash scripts/deploy/rollback.sh credit-scoring-production credit-scoring-api

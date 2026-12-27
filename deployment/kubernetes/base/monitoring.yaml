@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: credit-scoring-api
+  labels: {release: kube-prometheus-stack}
+spec:
+  selector:
+    matchLabels: {app: credit-scoring-api}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: credit-scoring-api
+  labels: {release: kube-prometheus-stack}
+spec:
+  groups:
+    - name: credit-scoring-kubernetes
+      rules:
+        - alert: CreditScoringPodCrashLoop
+          expr: increase(kube_pod_container_status_restarts_total{namespace=~"credit-scoring.*",container="api"}[10m]) > 3
+          for: 5m
+          labels: {severity: critical}
+          annotations: {summary: "API контейнер перезапускается"}
+        - alert: CreditScoringCpuThrottling
+          expr: rate(container_cpu_cfs_throttled_seconds_total{namespace=~"credit-scoring.*",container="api"}[5m]) > 0.2
+          for: 10m
+          labels: {severity: warning}
+          annotations: {summary: "API испытывает CPU throttling"}

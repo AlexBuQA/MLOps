@@ -1,0 +1,35 @@
+# Автоматические canary-analysis и rollback через Flagger + Prometheus + Istio.
+apiVersion: flagger.app/v1beta1
+kind: Canary
+metadata:
+  name: credit-scoring-api
+  namespace: credit-scoring
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: credit-scoring-api
+  service:
+    port: 8000
+    gateways: []
+    hosts: [credit-scoring-api]
+  analysis:
+    interval: 1m
+    threshold: 3
+    maxWeight: 50
+    stepWeight: 10
+    metrics:
+      - name: request-success-rate
+        thresholdRange: {min: 99}
+        interval: 1m
+      - name: request-duration
+        thresholdRange: {max: 250}
+        interval: 1m
+    webhooks:
+      - name: smoke-test
+        type: pre-rollout
+        url: http://flagger-loadtester.flagger/
+        timeout: 30s
+        metadata:
+          type: bash
+          cmd: "curl -fsS http://credit-scoring-api-canary:8000/health/ready"

@@ -1,0 +1,22 @@
+seed: 42
+data:
+  n_samples: 6000
+  current_samples: 1200
+  drift_shift: 0.65
+train:
+  hidden_layers: [64, 32]
+  dropout: 0.10
+  epochs: 40
+  batch_size: 256
+  learning_rate: 0.001
+  patience: 7
+  test_size: 0.20
+  validation_size: 0.15
+serve:
+  decision_threshold: 0.50
+  canary_percent: 10
+drift:
+  share_threshold: 0.30
+  performance_decay_threshold: 0.03
+  prediction_share_threshold: 0.50
+  target_rate_delta_threshold: 0.05

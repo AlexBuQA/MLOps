@@ -1,0 +1,13 @@
+scan:
+  skip-dirs:
+    - .git
+    - .venv
+    - frontend/assets
+  skip-files:
+    - .env.example
+secret:
+  enabled: true
+misconfiguration:
+  enabled: true
+vulnerability:
+  enabled: true

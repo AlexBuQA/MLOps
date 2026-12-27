@@ -1,0 +1,44 @@
+groups:
+  - name: credit-scoring-api
+    interval: 30s
+    rules:
+      - alert: CreditScoringApiDown
+        expr: up{job="credit-scoring-api"} == 0
+        for: 1m
+        labels: {severity: critical, team: mlops}
+        annotations:
+          summary: "Credit Scoring API недоступен"
+          runbook: "monitoring/RUNBOOK.md#api-недоступен"
+      - alert: CreditScoringHighErrorRate
+        expr: sum(rate(credit_scoring_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(credit_scoring_http_requests_total[5m])), 0.001) > 0.02
+        for: 5m
+        labels: {severity: critical, team: mlops}
+        annotations:
+          summary: "Доля HTTP 5xx выше 2% в течение 5 минут"
+      - alert: CreditScoringHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(credit_scoring_http_request_duration_seconds_bucket{path="/api/v1/predict"}[5m]))) > 0.50
+        for: 5m
+        labels: {severity: warning, team: mlops}
+        annotations:
+          summary: "p95 скоринга выше 500 мс"
+      - alert: CreditScoringRejectRateAnomaly
+        expr: sum(rate(credit_scoring_predictions_total{decision="reject"}[15m])) / clamp_min(sum(rate(credit_scoring_predictions_total[15m])), 0.001) > 0.50
+        for: 10m
+        labels: {severity: warning, team: mlops}
+        annotations:
+          summary: "Доля отказов выше 50% — проверьте входной трафик и дрифт"
+  - name: credit-scoring-model
+    interval: 1m
+    rules:
+      - alert: CreditScoringDataDrift
+        expr: credit_scoring_drift_detected == 1
+        for: 5m
+        labels: {severity: warning, team: data-science}
+        annotations:
+          summary: "Evidently зафиксировал data drift или деградацию модели"
+      - alert: CreditScoringPerformanceDecay
+        expr: credit_scoring_model_performance_decay > 0.03
+        for: 5m
+        labels: {severity: critical, team: data-science}
+        annotations:
+          summary: "ROC AUC снизился более чем на 0.03"

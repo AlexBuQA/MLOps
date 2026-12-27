@@ -1,0 +1,7 @@
+{
+  "version": "1.1.0-int8",
+  "status": "candidate_deployed",
+  "active_version": "1.1.0",
+  "canary_percent": 10,
+  "created_at": "2026-12-20T19:54:25.513232+00:00"
+}

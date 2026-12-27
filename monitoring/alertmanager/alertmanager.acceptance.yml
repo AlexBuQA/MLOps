@@ -1,0 +1,15 @@
+global:
+  resolve_timeout: 1m
+
+route:
+  receiver: acceptance-webhook
+  group_by: [alertname, severity]
+  group_wait: 1s
+  group_interval: 1s
+  repeat_interval: 5m
+
+receivers:
+  - name: acceptance-webhook
+    webhook_configs:
+      - url: http://notification-receiver:8080/alert
+        send_resolved: true

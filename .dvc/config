@@ -1,0 +1,6 @@
+[core]
+    autostage = true
+    analytics = false
+# Для командной работы добавьте S3-совместимый remote:
+# dvc remote add -d storage s3://credit-scoring-dvc
+# dvc remote modify storage endpointurl https://storage.yandexcloud.net

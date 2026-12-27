@@ -1,0 +1,54 @@
+import ast
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_all_yaml_documents_parse():
+    for path in ROOT.rglob("*.yaml"):
+        if ".dvc" in path.parts:
+            continue
+        list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
+    for path in ROOT.rglob("*.yml"):
+        list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
+
+
+def test_dvc_covers_model_lifecycle():
+    pipeline = yaml.safe_load((ROOT / "dvc.yaml").read_text())
+    assert {"generate_data", "train", "validate_onnx", "benchmark", "drift"} <= set(
+        pipeline["stages"]
+    )
+    outputs = {
+        next(iter(output)): next(iter(output.values()))
+        for output in pipeline["stages"]["train"]["outs"]
+        if isinstance(output, dict)
+    }
+    assert outputs["models/registry.json"]["persist"] is True
+    assert outputs["models/releases"]["persist"] is True
+    dvcignore = (ROOT / ".dvcignore").read_text(encoding="utf-8")
+    assert "__pycache__/" in dvcignore
+    assert "*.py[cod]" in dvcignore
+
+
+def test_airflow_dag_syntax():
+    path = ROOT / "airflow/dags/retraining_dag.py"
+    ast.parse(path.read_text(encoding="utf-8"))
+
+
+def test_terraform_module_contract():
+    modules = {path.name for path in (ROOT / "infrastructure/modules").iterdir() if path.is_dir()}
+    assert modules == {"network", "kubernetes", "storage", "monitoring"}
+    for environment in ["staging", "production"]:
+        text = (ROOT / f"infrastructure/environments/{environment}/versions.tf").read_text()
+        assert 'backend "s3"' in text
+        assert f'"{environment}/terraform.tfstate"' in text
+
+
+def test_frontend_has_no_dead_anchor_placeholders():
+    html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+    assert 'name="viewport"' in html
+    assert 'href="#"' not in html
+    for anchor in ["scoring", "operations", "architecture", "main"]:
+        assert f'id="{anchor}"' in html

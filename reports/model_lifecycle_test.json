@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "checks": [
+    "quality approval",
+    "candidate reload",
+    "authenticated smoke",
+    "active promotion",
+    "previous_active rollback",
+    "canary_percent=0 and 25/25 active predictions after rollback"
+  ],
+  "registry_restored_after_test": true
+}

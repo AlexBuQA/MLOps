@@ -1,0 +1,184 @@
+schema: '2.0'
+stages:
+  generate_data:
+    cmd: python scripts/model_training/generate_data.py
+    deps:
+    - path: params.yaml
+      hash: md5
+      md5: f8df3241439852ffd071a1d9b1464fa7
+      size: 429
+    - path: scripts/model_training/generate_data.py
+      hash: md5
+      md5: d350c02ed048b9077746004e07f09af3
+      size: 991
+    - path: src/credit_scoring/features.py
+      hash: md5
+      md5: ff4971deee8102c66d1383856dd59134
+      size: 1505
+    outs:
+    - path: data/raw/credit_applications.csv
+      hash: md5
+      md5: 686d85755255ffbbe334223231a46f4d
+      size: 419166
+  train:
+    cmd: python scripts/model_training/train.py
+    deps:
+    - path: data/raw/credit_applications.csv
+      hash: md5
+      md5: 686d85755255ffbbe334223231a46f4d
+      size: 419166
+    - path: params.yaml
+      hash: md5
+      md5: f8df3241439852ffd071a1d9b1464fa7
+      size: 429
+    - path: scripts/model_training/train.py
+      hash: md5
+      md5: 0d1cf311e837de817d4ef53d416fed3d
+      size: 15060
+    - path: src/credit_scoring
+      hash: md5
+      md5: 0176e5264dd12dd8104508e6406ee244.dir
+      size: 34311
+      nfiles: 15
+    outs:
+    - path: data/processed/current.csv
+      hash: md5
+      md5: 2e728cf8438eab4e317c0096790a625c
+      size: 83911
+    - path: data/processed/reference.csv
+      hash: md5
+      md5: 89204ab416e21fadf02c13ff887adbbf
+      size: 84072
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 89204ab416e21fadf02c13ff887adbbf
+      size: 84072
+    - path: models/metadata.json
+      hash: md5
+      md5: dfb864cbb55b7aeef8937f95aa6ffbb7
+      size: 2829
+    - path: models/registry.json
+      hash: md5
+      md5: 7f43373fe029754a73d73adfc6ec1473
+      size: 513
+    - path: models/releases
+      hash: md5
+      md5: 030cc350a6deab9b5108eeb5745524d1.dir
+      size: 81196
+      nfiles: 10
+    - path: models/trained/model.onnx
+      hash: md5
+      md5: 0a57e7edf3f8df9c6676a076b84225c5
+      size: 13344
+    - path: models/trained/model.pt
+      hash: md5
+      md5: 55edee5b1477d89c8726489bf15ae267
+      size: 15281
+    - path: models/trained/model.quant.onnx
+      hash: md5
+      md5: 7073696aa51727a7d7691376eaae6b50
+      size: 9304
+    - path: reports/training_metrics.json
+      hash: md5
+      md5: 161dfcd43aa5d0e75d2141bf2618290a
+      size: 3269
+  validate_onnx:
+    cmd: python scripts/model_training/validate_onnx.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 89204ab416e21fadf02c13ff887adbbf
+      size: 84072
+    - path: models/trained/model.onnx
+      hash: md5
+      md5: 0a57e7edf3f8df9c6676a076b84225c5
+      size: 13344
+    - path: models/trained/model.pt
+      hash: md5
+      md5: 55edee5b1477d89c8726489bf15ae267
+      size: 15281
+    - path: models/trained/model.quant.onnx
+      hash: md5
+      md5: 7073696aa51727a7d7691376eaae6b50
+      size: 9304
+    - path: scripts/model_training/validate_onnx.py
+      hash: md5
+      md5: cbcf7eb514e0a4653f7fa564ac042b83
+      size: 2616
+    outs:
+    - path: reports/onnx_validation.json
+      hash: md5
+      md5: 5238948fab5ca1b739872bbc472fb31e
+      size: 1611
+  benchmark:
+    cmd: python scripts/model_training/benchmark.py --device auto
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 89204ab416e21fadf02c13ff887adbbf
+      size: 84072
+    - path: models/trained/model.onnx
+      hash: md5
+      md5: 0a57e7edf3f8df9c6676a076b84225c5
+      size: 13344
+    - path: models/trained/model.pt
+      hash: md5
+      md5: 55edee5b1477d89c8726489bf15ae267
+      size: 15281
+    - path: models/trained/model.quant.onnx
+      hash: md5
+      md5: 7073696aa51727a7d7691376eaae6b50
+      size: 9304
+    - path: scripts/model_training/benchmark.py
+      hash: md5
+      md5: bde3855b2737066d708148e6505255fa
+      size: 9766
+    outs:
+    - path: docs/benchmark.md
+      hash: md5
+      md5: 18a01493c559c3a7dcbd8a6e97b82aa7
+      size: 3031
+    - path: reports/benchmark.json
+      hash: md5
+      md5: 30c5f0c0db7777677407358df06585bb
+      size: 5476
+  drift:
+    cmd: python scripts/monitoring/drift_monitoring.py
+    deps:
+    - path: data/processed/current.csv
+      hash: md5
+      md5: 2e728cf8438eab4e317c0096790a625c
+      size: 83911
+    - path: data/processed/reference.csv
+      hash: md5
+      md5: 89204ab416e21fadf02c13ff887adbbf
+      size: 84072
+    - path: models/trained/model.onnx
+      hash: md5
+      md5: 0a57e7edf3f8df9c6676a076b84225c5
+      size: 13344
+    - path: params.yaml
+      hash: md5
+      md5: f8df3241439852ffd071a1d9b1464fa7
+      size: 429
+    - path: reports/training_metrics.json
+      hash: md5
+      md5: 161dfcd43aa5d0e75d2141bf2618290a
+      size: 3269
+    - path: scripts/monitoring/drift_monitoring.py
+      hash: md5
+      md5: 4269da88d351b7c2bb9e0669b7126134
+      size: 7614
+    outs:
+    - path: monitoring/reports/drift_report.html
+      hash: md5
+      md5: 474055f960c6ee3e9915ec0c4fd4d5f5
+      size: 3915096
+    - path: monitoring/reports/model_performance_report.html
+      hash: md5
+      md5: 1a56075d9e11c95a6d7c0c2449e204cf
+      size: 3491711
+    - path: reports/drift_summary.json
+      hash: md5
+      md5: 61f11bbea1576fc2b01c88fa77911b71
+      size: 1163

@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "execution_mode": "airflow tasks test on an isolated project copy",
+  "airflow_version": "2.10.5",
+  "dvc_version": "3.67.1",
+  "pip_check": "no broken requirements found",
+  "dag_import": "both DAGs imported without errors",
+  "successful_tasks": [
+    "snapshot_active_model",
+    "check_data_contract",
+    "prepare_data",
+    "train_and_convert",
+    "validate_onnx",
+    "automatic_quality_gate",
+    "register_candidate",
+    "deploy_and_smoke_candidate",
+    "push_versioned_artifacts",
+    "optional_promote_active",
+    "restore_previous_model"
+  ],
+  "candidate_smoke": "passed",
+  "baseline_restore_smoke": "passed",
+  "dvc_remote": "not configured; immutable local release retained",
+  "persistent_scheduler_runtime": "not run"
+}

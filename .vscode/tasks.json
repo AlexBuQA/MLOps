@@ -1,0 +1,52 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Project: install",
+      "type": "shell",
+      "command": "python -m pip install -r requirements/dev.txt -r requirements/dvc.txt && python -m pip install -e . --no-deps",
+      "problemMatcher": []
+    },
+    {
+      "label": "ML: train + validate + benchmark + drift",
+      "type": "shell",
+      "command": "dvc repro",
+      "options": {"env": {"PYTHONPATH": "${workspaceFolder}/src"}},
+      "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": []
+    },
+    {
+      "label": "Tests: pytest",
+      "type": "shell",
+      "command": "python -m pytest",
+      "options": {"env": {"PYTHONPATH": "${workspaceFolder}/src"}},
+      "group": {"kind": "test", "isDefault": true},
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: serve on 8081",
+      "type": "shell",
+      "command": "python -m http.server 8081 --directory frontend",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "API: smoke test",
+      "type": "shell",
+      "command": "python scripts/deploy/smoke_test.py --url http://localhost:8000",
+      "problemMatcher": []
+    },
+    {
+      "label": "Integration: Kubernetes kind",
+      "type": "shell",
+      "command": "bash scripts/deploy/kind_acceptance.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Integration: live observability",
+      "type": "shell",
+      "command": "bash scripts/monitoring/observability_acceptance.sh",
+      "problemMatcher": []
+    }
+  ]
+}

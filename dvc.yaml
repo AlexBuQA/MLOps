@@ -1,0 +1,80 @@
+stages:
+  generate_data:
+    cmd: python scripts/model_training/generate_data.py
+    deps:
+      - scripts/model_training/generate_data.py
+      - src/credit_scoring/features.py
+      - params.yaml
+    outs:
+      - data/raw/credit_applications.csv:
+          cache: false
+  train:
+    cmd: python scripts/model_training/train.py
+    deps:
+      - scripts/model_training/train.py
+      - src/credit_scoring
+      - data/raw/credit_applications.csv
+      - params.yaml
+    outs:
+      - data/processed/reference.csv:
+          cache: false
+      - data/processed/current.csv:
+          cache: false
+      - data/processed/test.csv:
+          cache: false
+      - models/trained/model.pt:
+          cache: false
+      - models/trained/model.onnx:
+          cache: false
+      - models/trained/model.quant.onnx:
+          cache: false
+      - models/metadata.json:
+          cache: false
+      - models/registry.json:
+          cache: false
+          persist: true
+      - models/releases:
+          cache: false
+          persist: true
+      - reports/training_metrics.json:
+          cache: false
+  validate_onnx:
+    cmd: python scripts/model_training/validate_onnx.py
+    deps:
+      - scripts/model_training/validate_onnx.py
+      - models/trained/model.pt
+      - models/trained/model.onnx
+      - models/trained/model.quant.onnx
+      - data/processed/test.csv
+    outs:
+      - reports/onnx_validation.json:
+          cache: false
+  benchmark:
+    cmd: python scripts/model_training/benchmark.py --device auto
+    deps:
+      - scripts/model_training/benchmark.py
+      - models/trained/model.pt
+      - models/trained/model.onnx
+      - models/trained/model.quant.onnx
+      - data/processed/test.csv
+    outs:
+      - reports/benchmark.json:
+          cache: false
+      - docs/benchmark.md:
+          cache: false
+  drift:
+    cmd: python scripts/monitoring/drift_monitoring.py
+    deps:
+      - scripts/monitoring/drift_monitoring.py
+      - data/processed/reference.csv
+      - data/processed/current.csv
+      - models/trained/model.onnx
+      - reports/training_metrics.json
+      - params.yaml
+    outs:
+      - reports/drift_summary.json:
+          cache: false
+      - monitoring/reports/drift_report.html:
+          cache: false
+      - monitoring/reports/model_performance_report.html:
+          cache: false

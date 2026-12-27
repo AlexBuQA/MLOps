@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Локальное рабочее место кредитного скоринга с ONNX-моделью и MLOps-мониторингом.">
+  <title>Credit Scoring — MLOps Console</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержимому</a>
+  <aside class="sidebar" aria-label="Основная навигация">
+    <a class="brand" href="#scoring" aria-label="Credit Scoring — к скорингу">
+      <span class="brand-mark">CS</span>
+      <span>CREDIT<br>SCORING</span>
+    </a>
+    <div class="environment"><span class="status-dot" id="nav-status-dot"></span><span id="nav-status">Проверка API</span></div>
+    <nav class="nav-links">
+      <a href="#scoring" class="active">Скоринг <span>01</span></a>
+      <a href="#operations">Эксплуатация <span>02</span></a>
+      <a href="#architecture">Архитектура <span>03</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <span>MODEL RUNTIME</span>
+      <strong>ONNX · CPU</strong>
+      <small>v1.1.0 / INT8 candidate</small>
+    </div>
+  </aside>
+
+  <main id="main" class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="overline">РАБОЧЕЕ МЕСТО АНДЕРРАЙТЕРА</p>
+        <h1>Кредитный риск.<br><span>Измеримый и наблюдаемый.</span></h1>
+      </div>
+      <div class="release-stamp">
+        <span>PRODUCTION PIPELINE</span>
+        <strong>build → test → deploy → monitor</strong>
+      </div>
+    </header>
+
+    <section id="scoring" class="section scoring-section" aria-labelledby="scoring-title">
+      <div class="section-heading">
+        <div><span class="section-index">01</span><h2 id="scoring-title">Оценка заявки</h2></div>
+        <p>Нейронная сеть оценивает вероятность дефолта. Решение показано вместе с версией модели и идентификатором запроса.</p>
+      </div>
+      <div class="scoring-layout">
+        <form id="scoring-form" class="application-form" novalidate>
+          <div class="form-toolbar">
+            <span>ПАРАМЕТРЫ ЗАЯВКИ</span>
+            <div class="presets" aria-label="Демонстрационные сценарии">
+              <button type="button" data-preset="low">Низкий риск</button>
+              <button type="button" data-preset="high">Высокий риск</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>Возраст, лет<input name="age" type="number" min="18" max="75" value="35" required></label>
+            <label>Доход в месяц, ₽<input name="monthly_income" type="number" min="15000" step="1000" value="95000" required></label>
+            <label>Трудовой стаж, лет<input name="employment_years" type="number" min="0" max="60" step="0.5" value="8" required></label>
+            <label>Сумма кредита, ₽<input name="credit_amount" type="number" min="1000" step="1000" value="650000" required></label>
+            <label>Срок, месяцев<input name="credit_term_months" type="number" min="1" max="360" value="36" required></label>
+            <label>Платежи / доход<input name="debt_to_income" type="number" min="0" max="5" step="0.01" value="0.32" required></label>
+            <label>Открытые кредиты<input name="open_credit_accounts" type="number" min="0" max="50" value="3" required></label>
+            <label>Просрочки за 12 мес.<input name="late_payments_12m" type="number" min="0" max="100" value="0" required></label>
+            <label>Кредитная история, лет<input name="credit_history_years" type="number" min="0" max="60" step="0.5" value="10" required></label>
+            <label>Накопления, ₽<input name="savings_balance" type="number" min="0" step="1000" value="180000" required></label>
+            <label>Иждивенцы<input name="dependents" type="number" min="0" max="10" value="1" required></label>
+            <label>Жилье в собственности<select name="housing_owned" required><option value="1">Да</option><option value="0">Нет</option></select></label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" id="predict-button" type="submit">Рассчитать риск <span>→</span></button>
+            <button class="text-button" id="reset-button" type="button">Сбросить</button>
+          </div>
+          <p class="privacy-note">Данные не сохраняются в браузере. Для демонстрации используйте только синтетические значения.</p>
+        </form>
+
+        <aside class="result-panel" aria-live="polite" aria-label="Результат скоринга">
+          <div id="result-empty" class="result-empty">
+            <span class="empty-mark">%</span>
+            <h3>Готов к расчету</h3>
+            <p>Заполните параметры и отправьте заявку в ONNX Runtime.</p>
+          </div>
+          <div id="result-loading" class="result-loading" hidden>
+            <span class="loader"></span><p>Выполняется инференс…</p>
+          </div>
+          <div id="result-content" hidden>
+            <div class="result-topline"><span>ВЕРОЯТНОСТЬ ДЕФОЛТА</span><span id="result-variant" class="variant-badge">ACTIVE</span></div>
+            <div class="probability-value"><span id="probability">—</span><sup>%</sup></div>
+            <div class="risk-track"><span id="risk-fill"></span></div>
+            <div class="decision-line"><span id="decision-badge">—</span><strong id="risk-label">—</strong></div>
+            <dl class="result-details">
+              <div><dt>Скор</dt><dd id="default-score">—</dd></div>
+              <div><dt>Модель</dt><dd id="model-version">—</dd></div>
+              <div><dt>Инференс</dt><dd id="inference-time">—</dd></div>
+              <div><dt>Запрос</dt><dd id="request-id">—</dd></div>
+            </dl>
+          </div>
+          <div id="result-error" class="error-message" role="alert" hidden></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="operations" class="section" aria-labelledby="operations-title">
+      <div class="section-heading">
+        <div><span class="section-index">02</span><h2 id="operations-title">Эксплуатация</h2></div>
+        <p>Единый контур наблюдения: доступность, качество, дрифт и инфраструктурные метрики.</p>
+      </div>
+      <div class="operations-grid">
+        <article class="operation-block"><span>API / READINESS</span><strong id="api-health">Проверка…</strong><p>FastAPI + ONNX Runtime</p></article>
+        <article class="operation-block"><span>ACTIVE MODEL</span><strong id="active-model">—</strong><p id="active-auc">ROC AUC: —</p></article>
+        <article class="operation-block"><span>DATA DRIFT</span><strong id="drift-share">—</strong><p id="drift-status">Загрузка отчета…</p></article>
+        <article class="operation-block"><span>CANARY TRAFFIC</span><strong id="canary-percent">—</strong><p>INT8 candidate / deterministic A/B</p></article>
+      </div>
+      <div class="observability-links">
+        <a href="http://localhost:3000" target="_blank" rel="noopener">Grafana <span>↗</span><small>Дашборды и логи</small></a>
+        <a href="http://localhost:9090" target="_blank" rel="noopener">Prometheus <span>↗</span><small>Метрики и алерты</small></a>
+        <a href="http://localhost:5000" target="_blank" rel="noopener">MLflow <span>↗</span><small>Эксперименты и версии</small></a>
+        <a id="api-docs-link" href="http://localhost:8000/docs" target="_blank" rel="noopener">OpenAPI <span>↗</span><small>Контракт и тестирование</small></a>
+      </div>
+    </section>
+
+    <section id="architecture" class="section architecture-section" aria-labelledby="architecture-title">
+      <div class="section-heading">
+        <div><span class="section-index">03</span><h2 id="architecture-title">Полный MLOps-цикл</h2></div>
+        <p>От воспроизводимых данных до автоматического переобучения и безопасного отката.</p>
+      </div>
+      <ol class="pipeline">
+        <li><span>01</span><strong>Данные</strong><p>Генерация, валидация, DVC</p></li>
+        <li><span>02</span><strong>Модель</strong><p>PyTorch NN → ONNX → INT8</p></li>
+        <li><span>03</span><strong>Проверка</strong><p>Metrics, parity, benchmark</p></li>
+        <li><span>04</span><strong>Доставка</strong><p>Docker, GitHub Actions, GHCR</p></li>
+        <li><span>05</span><strong>Запуск</strong><p>Kubernetes, rolling, canary</p></li>
+        <li><span>06</span><strong>Наблюдение</strong><p>Prometheus, Grafana, Loki</p></li>
+        <li><span>07</span><strong>Обратная связь</strong><p>Evidently, Airflow, retrain</p></li>
+      </ol>
+      <div class="architecture-note">
+        <strong>Production-ready контур, честные границы демо</strong>
+        <p>Локально работают модель, API, интерфейс, тесты и мониторинг. Облачный кластер и managed-сервисы разворачиваются через Terraform после настройки учетных данных. GPU-замеры выполняются только на CUDA-инстансе.</p>
+      </div>
+    </section>
+    <footer><span>CREDIT SCORING / MLOPS</span><span>Учебный проект · синтетические данные · не для реальных кредитных решений</span></footer>
+  </main>
+</body>
+</html>

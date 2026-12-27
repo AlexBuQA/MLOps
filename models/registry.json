@@ -1,0 +1,18 @@
+{
+  "active": {
+    "version": "1.1.0",
+    "path": "models/releases/1.1.0/model.onnx",
+    "metadata_path": "models/releases/1.1.0/metadata.json",
+    "artifact": "onnx"
+  },
+  "candidate": {
+    "version": "1.1.0-int8",
+    "path": "models/releases/1.1.0-int8/model.quant.onnx",
+    "metadata_path": "models/releases/1.1.0-int8/metadata.json",
+    "artifact": "onnx_int8"
+  },
+  "previous_active": null,
+  "canary_percent": 10,
+  "status": "candidate_ready",
+  "updated_at": "2026-12-20T20:45:14.443050+00:00"
+}

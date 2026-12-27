@@ -1,0 +1,13 @@
+# HELP credit_scoring_drifted_features_share Share of drifted input features
+# TYPE credit_scoring_drifted_features_share gauge
+credit_scoring_drifted_features_share 0.3333333333333333
+# HELP credit_scoring_drift_detected Drift or performance decay flag
+# TYPE credit_scoring_drift_detected gauge
+credit_scoring_drift_detected 1
+# HELP credit_scoring_prediction_drift_share Prediction columns drift share
+# TYPE credit_scoring_prediction_drift_share gauge
+credit_scoring_prediction_drift_share 1.0
+# HELP credit_scoring_offline_roc_auc Offline ROC AUC
+# TYPE credit_scoring_offline_roc_auc gauge
+credit_scoring_offline_roc_auc{dataset="reference"} 0.7199414192517641
+credit_scoring_offline_roc_auc{dataset="current"} 0.6712711433756806

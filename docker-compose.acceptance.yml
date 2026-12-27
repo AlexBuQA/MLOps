@@ -1,0 +1,16 @@
+services:
+  alertmanager:
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.acceptance.yml:/etc/alertmanager/alertmanager.yml:ro
+
+  notification-receiver:
+    image: python:3.11-slim
+    command:
+      - python
+      - /workspace/scripts/monitoring/notification_receiver.py
+      - --output
+      - /evidence/notification.json
+    volumes:
+      - ./:/workspace:ro
+      - ./reports/evidence:/evidence
+    restart: unless-stopped

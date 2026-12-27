@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: credit-scoring-config
+data:
+  APP_ENV: staging
+  CANARY_PERCENT: "25"
+  CORS_ORIGINS: https://credit-scoring-staging.example.com

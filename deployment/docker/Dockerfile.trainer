@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1.7
+FROM python:3.11-slim AS builder
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /build
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+COPY requirements/train.txt requirements/backend.txt requirements/
+RUN pip install --no-cache-dir torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir -r requirements/train.txt
+
+FROM builder AS dvc
+COPY requirements/dvc.txt requirements/dvc.txt
+RUN pip install --no-cache-dir -r requirements/dvc.txt
+COPY . .
+ARG DVC_PULL=false
+RUN if [ "$DVC_PULL" = "true" ]; then dvc config core.no_scm true && dvc pull; fi
+
+FROM python:3.11-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/opt/venv/bin:$PATH" PYTHONPATH="/app/src"
+WORKDIR /app
+RUN groupadd --gid 10001 ml && useradd --uid 10001 --gid ml --no-create-home ml
+COPY --from=builder /opt/venv /opt/venv
+COPY --from=dvc /build /app
+RUN mkdir -p /app/mlruns && chown -R ml:ml /app/data /app/models /app/reports /app/docs /app/monitoring/reports /app/mlruns
+USER 10001:10001
+CMD ["sh", "-c", "python scripts/model_training/generate_data.py && python scripts/model_training/train.py && python scripts/model_training/validate_onnx.py && python scripts/model_training/benchmark.py && python scripts/monitoring/drift_monitoring.py"]

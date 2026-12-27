@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: credit-scoring-api-candidate
+  namespace: credit-scoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: credit-scoring-api, track: candidate}
+  template:
+    metadata:
+      labels: {app: credit-scoring-api, track: candidate, version: v2}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: ghcr-pull-secret}]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: ghcr.io/your-github-username/credit-scoring-backend:1.0.0
+          envFrom:
+            - configMapRef: {name: credit-scoring-config}
+          env:
+            - {name: CANARY_PERCENT, value: "100"}
+            - {name: REDIS_ENABLED, value: "false"}
+            - {name: LOG_FILE, value: /tmp/app.log}
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef: {name: credit-scoring-secrets, key: API_KEY, optional: true}
+          ports: [{name: http, containerPort: 8000}]
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {cpu: "2", memory: 2Gi}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+            runAsNonRoot: true
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit-scoring-api-candidate
+  namespace: credit-scoring
+  labels: {app: credit-scoring-api}
+spec:
+  selector: {app: credit-scoring-api, track: candidate}
+  ports: [{name: http, port: 8000, targetPort: http}]

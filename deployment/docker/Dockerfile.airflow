@@ -1,0 +1,19 @@
+FROM apache/airflow:2.10.5-python3.11
+ARG TARGETARCH=amd64
+USER root
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates=202* curl=7.88.1-10+* && \
+    curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/v1.31.4/bin/linux/${TARGETARCH}/kubectl" && \
+    chmod 0755 /usr/local/bin/kubectl && \
+    mkdir -p /opt/airflow/project /opt/airflow/home && \
+    chown -R airflow /opt/airflow/project /opt/airflow/home && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+USER airflow
+COPY --chown=airflow requirements/backend.txt requirements/train.txt requirements/dvc.txt /tmp/requirements/
+RUN pip install --no-cache-dir torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir \
+      apache-airflow==2.10.5 \
+      -r /tmp/requirements/train.txt -r /tmp/requirements/dvc.txt && \
+    pip check
+ENV PYTHONPATH=/opt/airflow/project/src
+WORKDIR /opt/airflow/project

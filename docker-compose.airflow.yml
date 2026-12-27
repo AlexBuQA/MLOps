@@ -1,0 +1,34 @@
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile.airflow
+    command: standalone
+    environment:
+      AIRFLOW_HOME: /opt/airflow/home
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/project/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Europe/Moscow
+      AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
+      AIRFLOW__WEBSERVER__SECRET_KEY: local-development-only-change-me
+      AIRFLOW__CORE__FERNET_KEY: 6K7K4pG2z2yY2r1yG3kYhG6nF7pJ2xY5kC1wU8fV0mQ=
+      AIRFLOW_ADMIN_USERNAME: admin
+      AIRFLOW_ADMIN_PASSWORD: admin
+      AIRFLOW_ADMIN_FIRSTNAME: Alexandra
+      AIRFLOW_ADMIN_LASTNAME: Buzhor
+      AIRFLOW_ADMIN_EMAIL: admin@example.local
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      ENABLE_MLFLOW: "true"
+      PYTHONPATH: /opt/airflow/project/src
+    ports:
+      - "8081:8080"
+    volumes:
+      - .:/opt/airflow/project
+      - airflow-home:/opt/airflow/home
+    depends_on:
+      mlflow:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  airflow-home:

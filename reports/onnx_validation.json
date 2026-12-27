@@ -1,0 +1,57 @@
+{
+  "created_at": "2026-12-20T20:06:38.564117+00:00",
+  "status": "passed",
+  "checked_samples": 512,
+  "tolerances": {
+    "onnx_logits": 0.0001,
+    "int8_logits": 0.15
+  },
+  "results": {
+    "onnx": {
+      "max_absolute_logit_difference": 4.76837158203125e-07,
+      "mean_absolute_logit_difference": 5.317997420206666e-08,
+      "probability_min": 0.012207546271383762,
+      "probability_max": 0.9050211906433105,
+      "metrics": {
+        "accuracy": 0.681640625,
+        "precision": 0.3316062176165803,
+        "recall": 0.6530612244897959,
+        "f1": 0.43986254295532645,
+        "roc_auc": 0.7243419106773143,
+        "pr_auc": 0.4040685100439919,
+        "default_rate": 0.19140625,
+        "predicted_default_rate": 0.376953125,
+        "threshold": 0.5,
+        "samples": 512
+      },
+      "size_bytes": 13344,
+      "input_shape": [
+        "batch",
+        12
+      ]
+    },
+    "onnx_int8": {
+      "max_absolute_logit_difference": 0.10091190785169601,
+      "mean_absolute_logit_difference": 0.022262468934059143,
+      "probability_min": 0.012907689437270164,
+      "probability_max": 0.9078036546707153,
+      "metrics": {
+        "accuracy": 0.673828125,
+        "precision": 0.3230769230769231,
+        "recall": 0.6428571428571429,
+        "f1": 0.4300341296928328,
+        "roc_auc": 0.7232820664497683,
+        "pr_auc": 0.40300873186768277,
+        "default_rate": 0.19140625,
+        "predicted_default_rate": 0.380859375,
+        "threshold": 0.5,
+        "samples": 512
+      },
+      "size_bytes": 9304,
+      "input_shape": [
+        "batch",
+        12
+      ]
+    }
+  }
+}

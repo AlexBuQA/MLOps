@@ -1,0 +1,47 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig
+*.tfvars
+!*.tfvars.example
+.terraform/
+terraform.tfstate*
+crash.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Runtime and test artifacts
+logs/*.log
+monitoring/alertmanager/alertmanager.rendered.yml
+mlruns/
+.dvc/cache/
+.dvc/tmp/
+.dvc/local-remote/
+coverage.xml
+locust-report.html
+test-results/
+playwright-report/
+
+# OS and IDE
+.DS_Store
+Thumbs.db
+.idea/
+
+# Large local data (demo outputs in data/processed and models/trained are intentionally committed)
+data/raw/*.parquet
+node_modules/

@@ -1,0 +1,28 @@
+# Применять после candidate.yaml и установки Istio. Трафик: active 90%, candidate 10%.
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: credit-scoring-api
+  namespace: credit-scoring
+spec:
+  host: credit-scoring-api
+  subsets:
+    - name: active
+      labels: {track: active}
+    - name: candidate
+      labels: {track: candidate}
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: credit-scoring
+  namespace: credit-scoring
+spec:
+  hosts: [credit-scoring-api]
+  http:
+    - name: canary
+      route:
+        - destination: {host: credit-scoring-api, subset: active}
+          weight: 90
+        - destination: {host: credit-scoring-api, subset: candidate}
+          weight: 10

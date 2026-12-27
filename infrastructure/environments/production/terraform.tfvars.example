@@ -1,0 +1,13 @@
+environment = "production"
+cloud_id = "b1g..."
+folder_id = "b1g..."
+api_allowed_cidrs = ["203.0.113.10/32"] # замените на ваш внешний IP
+bucket_prefix = "credit-scoring-your-unique-prefix"
+primary_zone = "ru-central1-a"
+enable_monitoring = false
+cpu_min_nodes = 3
+cpu_max_nodes = 10
+cpu_cores = 4
+cpu_memory = 8
+gpu_enabled = false
+# Секреты передаются через TF_VAR_yc_token и TF_VAR_grafana_admin_password.
