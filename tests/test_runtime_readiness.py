@@ -63,16 +63,34 @@ def test_container_smoke_covers_trainer_and_airflow():
 
 def test_airflow_image_contains_dvc_and_kubectl():
     dockerfile = (ROOT / "deployment/docker/Dockerfile.airflow").read_text(encoding="utf-8")
+    requirements = (ROOT / "requirements/airflow.txt").read_text(encoding="utf-8")
     dag = (ROOT / "airflow/dags/retraining_dag.py").read_text(encoding="utf-8")
     assert "requirements/dvc.txt" in dockerfile
+    assert "requirements/airflow.txt" in dockerfile
     assert "/usr/local/bin/kubectl" in dockerfile
     assert "FROM apache/airflow:slim-2.11.1-python3.11" in dockerfile
-    assert "apache-airflow==2.11.1" in dockerfile
+    assert "apache-airflow==2.11.1" in requirements
     assert "KUBECTL_VERSION=v1.36.8" in dockerfile
     assert "DEBIAN_FRONTEND=noninteractive ACCEPT_EULA=Y apt-get dist-upgrade" in dockerfile
+    assert "PIP_USER=false python -m pip uninstall -y setuptools wheel" in dockerfile
     assert "rm -f /usr/bin/docker" in dockerfile
     assert "setuptools==84.2.1" in dockerfile
     assert "wheel==0.46.3" in dockerfile
+    for pin in [
+        "Mako==1.3.12",
+        "PyJWT==2.15.0",
+        "anyio==4.14.2",
+        "apache-airflow-providers-ftp==3.15.1",
+        "apache-airflow-providers-http==6.0.0",
+        "dnspython==2.9.2",
+        "fsspec==2026.6.0",
+        "s3fs==2026.6.0",
+        "python-multipart==0.0.31",
+        "sqlparse==0.6.1",
+        "urllib3==2.8.0",
+        "uv==0.13.4",
+    ]:
+        assert pin in requirements
     assert "constraints-" not in dockerfile
     assert "pip check" in dockerfile
     assert "command -v dvc" in dag

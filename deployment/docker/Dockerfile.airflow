@@ -7,17 +7,19 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends ca-certificates=202* curl=7.88.1-10+* && \
     curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${TARGETARCH}/kubectl" && \
     chmod 0755 /usr/local/bin/kubectl && \
-    PIP_USER=false python -m pip install --no-cache-dir --upgrade setuptools==84.2.1 wheel==0.46.3 && \
+    PIP_USER=false python -m pip uninstall -y setuptools wheel && \
     rm -f /usr/bin/docker && \
     mkdir -p /opt/airflow/project /opt/airflow/home && \
     chown -R airflow /opt/airflow/project /opt/airflow/home && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 USER airflow
-COPY --chown=airflow requirements/backend.txt requirements/train.txt requirements/dvc.txt /tmp/requirements/
+COPY --chown=airflow \
+  requirements/backend.txt requirements/train.txt requirements/dvc.txt \
+  requirements/airflow.txt /tmp/requirements/
 RUN pip install --no-cache-dir --upgrade setuptools==84.2.1 wheel==0.46.3 && \
     pip install --no-cache-dir torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir \
-      apache-airflow==2.11.1 \
+      -r /tmp/requirements/airflow.txt \
       -r /tmp/requirements/train.txt -r /tmp/requirements/dvc.txt && \
     pip check
 ENV PYTHONPATH=/opt/airflow/project/src
