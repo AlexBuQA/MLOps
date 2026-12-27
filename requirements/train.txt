@@ -1,7 +1,7 @@
 -r backend.txt
 torch==2.13.0
 onnx>=1.17,<2
-scikit-learn==1.7.2
+scikit-learn==1.10.0
 pandas==2.3.2
 evidently==0.4.30
 # Exact pin prevents dependency backtracking in the Airflow 2.11.1 image.
