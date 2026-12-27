@@ -107,8 +107,7 @@ resource "yandex_kubernetes_node_group" "cpu" {
 
   allocation_policy {
     location {
-      zone      = var.primary_zone
-      subnet_id = var.subnet_ids[var.primary_zone]
+      zone = var.primary_zone
     }
   }
 
@@ -163,8 +162,7 @@ resource "yandex_kubernetes_node_group" "gpu" {
 
   allocation_policy {
     location {
-      zone      = var.primary_zone
-      subnet_id = var.subnet_ids[var.primary_zone]
+      zone = var.primary_zone
     }
   }
 }

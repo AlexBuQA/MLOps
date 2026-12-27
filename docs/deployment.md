@@ -37,7 +37,7 @@ terraform plan
 terraform apply
 ```
 
-Production аналогично. KMS key выдается через `yandex_kms_symmetric_key_iam_binding` ровно cluster service account с ролью `kms.keys.encrypterDecrypter`; зависимость включена в cluster creation. GPU включается отдельно через `gpu_enabled=true` при наличии квоты.
+Production аналогично. KMS key выдается через `yandex_kms_symmetric_key_iam_binding` ровно cluster service account с ролью `kms.keys.encrypterDecrypter`; зависимость включена в cluster creation. GPU включается отдельно через `gpu_enabled=true` при наличии квоты. Для актуального Yandex provider подсеть node groups задается только через `instance_template.network_interface.subnet_ids`: устаревший `allocation_policy.location.subnet_id` несовместим с этой конфигурацией и не используется.
 
 ## 4. Monitoring
 

@@ -52,6 +52,13 @@ def test_terraform_module_contract():
         encoding="utf-8"
     )
     assert 'default = "1.35"' in variables
+    kubernetes_resources = (ROOT / "infrastructure/modules/kubernetes/main.tf").read_text(
+        encoding="utf-8"
+    )
+    assert kubernetes_resources.count("subnet_id = var.subnet_ids[var.primary_zone]") == 1
+    assert (
+        kubernetes_resources.count("subnet_ids         = [var.subnet_ids[var.primary_zone]]") == 2
+    )
     for environment in ["staging", "production"]:
         text = (ROOT / f"infrastructure/environments/{environment}/versions.tf").read_text()
         assert 'backend "s3"' in text

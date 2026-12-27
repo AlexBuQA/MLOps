@@ -1,7 +1,7 @@
 terraform {
   required_version = ">= 1.9.0, < 2.0.0"
   backend "s3" {
-    bucket                      = "credit-scoring-terraform-state-change-me"
+    bucket                      = "credit-scoring-tfstate-alexbuqa-20261227233015"
     key                         = "production/terraform.tfstate"
     region                      = "ru-central1"
     endpoints                   = { s3 = "https://storage.yandexcloud.net" }
