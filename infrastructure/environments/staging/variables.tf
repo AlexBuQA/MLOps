@@ -65,6 +65,11 @@ variable "cpu_memory" {
   type    = number
   default = 4
 }
+variable "cpu_disk_type" {
+  type        = string
+  default     = "network-hdd"
+  description = "CPU boot disk type; HDD avoids exhausted network-ssd quotas in staging"
+}
 variable "gpu_enabled" {
   type    = bool
   default = false

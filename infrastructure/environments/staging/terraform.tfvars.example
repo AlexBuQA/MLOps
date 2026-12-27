@@ -10,5 +10,6 @@ cpu_min_nodes = 1
 cpu_max_nodes = 3
 cpu_cores = 2
 cpu_memory = 4
+cpu_disk_type = "network-hdd"
 gpu_enabled = false
 # Секреты передаются через TF_VAR_yc_token и TF_VAR_grafana_admin_password.

@@ -61,9 +61,13 @@ def test_terraform_module_contract():
         == 2
     )
     assert kubernetes_resources.count("zone = local.node_group_zone") == 2
-    assert 'default     = "ru-central1-d"' in (
-        ROOT / "infrastructure/environments/staging/variables.tf"
-    ).read_text(encoding="utf-8")
+    assert kubernetes_resources.count("type = var.cpu_disk_type") == 1
+    assert 'default     = "network-ssd"' in variables
+    staging_variables = (ROOT / "infrastructure/environments/staging/variables.tf").read_text(
+        encoding="utf-8"
+    )
+    assert 'default     = "ru-central1-d"' in staging_variables
+    assert 'default     = "network-hdd"' in staging_variables
     for environment in ["staging", "production"]:
         text = (ROOT / f"infrastructure/environments/{environment}/versions.tf").read_text()
         assert 'backend "s3"' in text

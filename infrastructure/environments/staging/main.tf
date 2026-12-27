@@ -19,6 +19,7 @@ module "kubernetes" {
   cpu_max_nodes     = var.cpu_max_nodes
   cpu_cores         = var.cpu_cores
   cpu_memory        = var.cpu_memory
+  cpu_disk_type     = var.cpu_disk_type
   gpu_enabled       = var.gpu_enabled
   gpu_node_count    = var.gpu_node_count
 }

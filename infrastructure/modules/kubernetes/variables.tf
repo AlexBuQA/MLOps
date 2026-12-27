@@ -32,6 +32,11 @@ variable "cpu_memory" {
   type    = number
   default = 8
 }
+variable "cpu_disk_type" {
+  type        = string
+  default     = "network-ssd"
+  description = "CPU node boot disk type; override when a zone-specific SSD quota is exhausted"
+}
 variable "cpu_min_nodes" {
   type    = number
   default = 2

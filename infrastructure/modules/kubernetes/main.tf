@@ -90,7 +90,7 @@ resource "yandex_kubernetes_node_group" "cpu" {
       memory = var.cpu_memory
     }
     boot_disk {
-      type = "network-ssd"
+      type = var.cpu_disk_type
       size = 64
     }
     scheduling_policy {
