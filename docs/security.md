@@ -22,6 +22,10 @@ Training requirements транзитивно устанавливают Pillow 1
 
 MLflow закреплен на версии 3.19.0 без optional extra `mcp`: FastMCP не устанавливается, поскольку проект использует только tracking/registry. Это устраняет связанные с FastMCP уязвимости без security exceptions.
 
+Airflow обновлен до 2.11.1 на официальном slim-образе; Debian packages обновляются через `apt-get dist-upgrade`, неиспользуемый `/usr/bin/docker` удален. Для двух findings ядра, исправленных только в 3.3.x, действуют отдельные exceptions **только до 2027-01-31**: `CVE-2026-33264` затрагивает deserialization от DAG author, `CVE-2026-68968` — Backfill API. Разрешены только reviewed/trusted DAGs; standalone/API предназначен для isolated admin-only контура, публичный multi-user доступ и непроверенные DAG authors запрещены. Миграция на Airflow 3.3.x выполняется отдельно после совместимости resolver и runtime.
+
+Kubectl обновлен до 1.36.8, Terraform cluster target — до поддерживаемой Yandex Cloud версии 1.35 (допустимый version skew +1). До выхода сборки с Go 1.26.12+/x/net 0.64+ остаются четыре upstream findings: `CVE-2026-97044/97048/97049/97053`. Их exceptions действуют **только до 2027-01-31**. Kubectl обращается только к явно заданному trusted Kubernetes API endpoint из approved kubeconfig, не обрабатывает пользовательские URL или untrusted API responses; HTTPS proxy не используется. Любые другие findings остаются blocking.
+
 DVC через `dvc-data` использует orjson 3.13.0, для которого зарегистрированы `PYSEC-2026-4403/4404/4405/4406`. На дату проверки в официальном PyPI исправленного релиза нет. Это не скрывается: четыре ID внесены в `.trivyignore` и в отдельный `pip-audit` exception **только до 2027-01-31**. DVC выполняется лишь в controlled batch/Airflow-контуре с approved artifacts и не exposed как сетевой API; production backend image не содержит DVC/orjson. До истечения exception необходимо установить fixed upstream release либо пересмотреть риск и отключить DVC remote processing. Все остальные findings остаются blocking.
 
 ## Перед реальным production

@@ -40,6 +40,10 @@ def test_airflow_dag_syntax():
 def test_terraform_module_contract():
     modules = {path.name for path in (ROOT / "infrastructure/modules").iterdir() if path.is_dir()}
     assert modules == {"network", "kubernetes", "storage", "monitoring"}
+    variables = (ROOT / "infrastructure/modules/kubernetes/variables.tf").read_text(
+        encoding="utf-8"
+    )
+    assert 'default = "1.35"' in variables
     for environment in ["staging", "production"]:
         text = (ROOT / f"infrastructure/environments/{environment}/versions.tf").read_text()
         assert 'backend "s3"' in text

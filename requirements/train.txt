@@ -4,7 +4,7 @@ onnx>=1.17,<2
 scikit-learn==1.7.2
 pandas==2.3.2
 evidently==0.4.30
-# Exact pin prevents dependency backtracking in the Airflow 2.10.5 image.
+# Exact pin prevents dependency backtracking in the Airflow 2.11.1 image.
 # Do not install the optional MLflow MCP extra: this project uses tracking/registry only.
 mlflow==3.19.0
 matplotlib>=3.9,<4

@@ -166,7 +166,7 @@ Airflow: `http://localhost:8081`, локально admin/admin. DAGs:
 - `credit_scoring_retraining` — snapshot → data contract → train → ONNX validation → quality gate → MLflow registration → candidate deploy/smoke → DVC push → optional active promotion. Ошибка восстанавливает artifacts, registry и metrics.
 - `credit_scoring_drift_monitor` — ежечасно: new data → раздельный Evidently → conditional TriggerDagRun → mark processed.
 
-Airflow image устанавливает `apache-airflow==2.10.5` вместе с ML/DVC requirements и проверяется через `pip check`; конфликтующий global constraints-файл не используется. NumPy зафиксирован на совместимой с Evidently/OpenCV версии. CI дополнительно импортирует оба DAG через DagBag.
+Airflow image устанавливает `apache-airflow==2.11.1` вместе с ML/DVC requirements и проверяется через `pip check`; конфликтующий global constraints-файл не используется. NumPy зафиксирован на совместимой с Evidently/OpenCV версии. CI дополнительно импортирует оба DAG через DagBag.
 
 После retrain active остается на предыдущем immutable release, candidate указывает на новый. Если версия уже опубликована, повторное обучение с изменившимся артефактом останавливается и требует новый `MODEL_VERSION`, а не перезаписывает serving release. Локальный reload выполняется через `POST /api/v1/models/reload`; ключ передается через Nginx, а не JavaScript. Команды `promote_candidate.py`, `promote_active.py` и `rollback_model.py` покрывают весь lifecycle. Rollback также устанавливает `canary_percent: 0`; runtime перечитывает это значение из registry. Явный `CANARY_PERCENT` в env является override для отдельного deployment.
 

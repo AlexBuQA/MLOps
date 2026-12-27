@@ -9,3 +9,14 @@ PYSEC-2026-4406 exp:2027-01-31
 # Только training/batch-контур; production backend не содержит Pillow. Пересмотр до 2027-01-31.
 CVE-2026-137940 exp:2027-01-31
 
+# Airflow 2.11.1: только trusted DAG authors и isolated admin-only standalone/API.
+# Миграция на 3.3.x отдельно; пересмотр до 2027-01-31.
+CVE-2026-33264 exp:2027-01-31
+CVE-2026-68968 exp:2027-01-31
+
+# kubectl 1.36.8 + Kubernetes 1.35: только trusted API endpoint, без HTTPS proxy.
+# Нет пользовательских URL или untrusted API responses. Пересмотр до 2027-01-31.
+CVE-2026-97044 exp:2027-01-31
+CVE-2026-97048 exp:2027-01-31
+CVE-2026-97049 exp:2027-01-31
+CVE-2026-97053 exp:2027-01-31

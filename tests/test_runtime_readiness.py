@@ -66,11 +66,14 @@ def test_airflow_image_contains_dvc_and_kubectl():
     dag = (ROOT / "airflow/dags/retraining_dag.py").read_text(encoding="utf-8")
     assert "requirements/dvc.txt" in dockerfile
     assert "/usr/local/bin/kubectl" in dockerfile
-    assert "FROM apache/airflow:slim-2.10.5-python3.11" in dockerfile
-    assert "apache-airflow==2.10.5" in dockerfile
+    assert "FROM apache/airflow:slim-2.11.1-python3.11" in dockerfile
+    assert "apache-airflow==2.11.1" in dockerfile
+    assert "KUBECTL_VERSION=v1.36.8" in dockerfile
+    assert "apt-get dist-upgrade" in dockerfile
+    assert "rm -f /usr/bin/docker" in dockerfile
     assert "setuptools==84.2.1" in dockerfile
     assert "wheel==0.46.3" in dockerfile
-    assert "constraints-2.10.5" not in dockerfile
+    assert "constraints-" not in dockerfile
     assert "pip check" in dockerfile
     assert "command -v dvc" in dag
     task_report = json.loads((ROOT / "reports/airflow_task_test.json").read_text(encoding="utf-8"))
