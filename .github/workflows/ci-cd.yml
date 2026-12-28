@@ -103,7 +103,7 @@ jobs:
         run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/credit-scoring-${{ matrix.component }}" >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@v3
       - name: Build local image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: deployment/docker/Dockerfile.${{ matrix.component }}
@@ -160,7 +160,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push immutable and latest tags
         if: github.ref == 'refs/heads/main'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: deployment/docker/Dockerfile.${{ matrix.component }}
