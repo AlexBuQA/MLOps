@@ -101,7 +101,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Normalize GHCR image name
         run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/credit-scoring-${{ matrix.component }}" >> "$GITHUB_ENV"
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Build local image
         uses: docker/build-push-action@v6
         with:
