@@ -74,6 +74,18 @@ def test_terraform_module_contract():
         assert f'"{environment}/terraform.tfstate"' in text
 
 
+def test_loki_single_binary_uses_sidecar_rules_and_bounded_resources():
+    monitoring = (ROOT / "infrastructure/modules/monitoring/main.tf").read_text(encoding="utf-8")
+    assert "lokiCanary   = { enabled = false }" in monitoring
+    assert "resultsCache = { enabled = false }" in monitoring
+    assert "chunksCache  = { enabled = false }" in monitoring
+    assert "extraObjects = [{" in monitoring
+    assert 'labels = { loki_rule = "1" }' in monitoring
+    assert monitoring.count('"credit-scoring.yml" = <<-EOT') == 1
+    assert "rules = {" not in monitoring
+    assert 'requests = { cpu = "100m", memory = "256Mi" }' in monitoring
+
+
 def test_frontend_has_no_dead_anchor_placeholders():
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert 'name="viewport"' in html

@@ -40,10 +40,25 @@ resource "helm_release" "loki" {
   timeout    = 600
   values = [yamlencode({
     deploymentMode = "SingleBinary"
-    singleBinary   = { replicas = 1 }
-    read           = { replicas = 0 }
-    write          = { replicas = 0 }
-    backend        = { replicas = 0 }
+    singleBinary = {
+      replicas = 1
+      resources = {
+        requests = { cpu = "100m", memory = "256Mi" }
+        limits   = { cpu = "500m", memory = "1Gi" }
+      }
+    }
+    read         = { replicas = 0 }
+    write        = { replicas = 0 }
+    backend      = { replicas = 0 }
+    lokiCanary   = { enabled = false }
+    resultsCache = { enabled = false }
+    chunksCache  = { enabled = false }
+    sidecar = {
+      resources = {
+        requests = { cpu = "50m", memory = "64Mi" }
+        limits   = { cpu = "100m", memory = "128Mi" }
+      }
+    }
     loki = {
       auth_enabled = false
       commonConfig = { replication_factor = 1 }
@@ -52,18 +67,6 @@ resource "helm_release" "loki" {
         enable_alertmanager_v2 = true
         alertmanager_url       = "http://kube-prometheus-stack-alertmanager.${var.namespace}.svc.cluster.local:9093"
         storage                = { type = "local", local = { directory = "/var/loki/rules" } }
-        rules = {
-          "credit-scoring.yml" = <<-EOT
-            groups:
-              - name: credit-scoring-log-alerts
-                interval: 1m
-                rules:
-                  - alert: CreditScoringErrorLogs
-                    expr: sum(count_over_time({job=~".*credit.*"} | json | level=~"ERROR|CRITICAL" [5m])) > 5
-                    for: 5m
-                    labels: { severity: "critical", source: "loki" }
-          EOT
-        }
       }
       schemaConfig = {
         configs = [{
@@ -75,6 +78,26 @@ resource "helm_release" "loki" {
         }]
       }
     }
+    extraObjects = [{
+      apiVersion = "v1"
+      kind       = "ConfigMap"
+      metadata = {
+        name   = "credit-scoring-loki-rules"
+        labels = { loki_rule = "1" }
+      }
+      data = {
+        "credit-scoring.yml" = <<-EOT
+          groups:
+            - name: credit-scoring-log-alerts
+              interval: 1m
+              rules:
+                - alert: CreditScoringErrorLogs
+                  expr: sum(count_over_time({job=~".*credit.*"} | json | level=~"ERROR|CRITICAL" [5m])) > 5
+                  for: 5m
+                  labels: { severity: "critical", source: "loki" }
+        EOT
+      }
+    }]
   })]
 }
 
