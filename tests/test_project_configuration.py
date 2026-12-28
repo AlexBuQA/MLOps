@@ -87,6 +87,23 @@ def test_loki_single_binary_uses_sidecar_rules_and_bounded_resources():
     assert 'requests = { cpu = "100m", memory = "256Mi" }' in monitoring
 
 
+def test_alertmanager_webhook_is_optional_sensitive_and_https():
+    module_variables = (ROOT / "infrastructure/modules/monitoring/variables.tf").read_text(
+        encoding="utf-8"
+    )
+    monitoring = (ROOT / "infrastructure/modules/monitoring/main.tf").read_text(encoding="utf-8")
+    assert 'regex("^https://", var.alert_webhook_url)' in module_variables
+    assert "sensitive   = true" in module_variables
+    assert "url           = var.alert_webhook_url" in monitoring
+    for environment in ["staging", "production"]:
+        root = ROOT / f"infrastructure/environments/{environment}"
+        variables = (root / "variables.tf").read_text(encoding="utf-8")
+        main = (root / "main.tf").read_text(encoding="utf-8")
+        assert 'variable "alert_webhook_url"' in variables
+        assert "sensitive   = true" in variables
+        assert "alert_webhook_url      = var.alert_webhook_url" in main
+
+
 def test_frontend_has_no_dead_anchor_placeholders():
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert 'name="viewport"' in html

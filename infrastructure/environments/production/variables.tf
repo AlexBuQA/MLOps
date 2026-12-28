@@ -44,6 +44,13 @@ variable "grafana_admin_password" {
     error_message = "Set TF_VAR_grafana_admin_password to a secret with at least 16 characters when monitoring is enabled."
   }
 }
+variable "alert_webhook_url" {
+  type        = string
+  sensitive   = true
+  nullable    = true
+  default     = null
+  description = "Optional HTTPS webhook for Alertmanager; supplied via TF_VAR_alert_webhook_url"
+}
 variable "cpu_min_nodes" {
   type    = number
   default = 3

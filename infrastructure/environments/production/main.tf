@@ -34,5 +34,6 @@ module "monitoring" {
   count                  = var.enable_monitoring ? 1 : 0
   source                 = "../../modules/monitoring"
   grafana_admin_password = var.grafana_admin_password
+  alert_webhook_url      = var.alert_webhook_url
   depends_on             = [module.kubernetes]
 }

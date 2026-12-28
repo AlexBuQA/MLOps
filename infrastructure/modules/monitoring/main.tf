@@ -27,7 +27,28 @@ resource "helm_release" "prometheus" {
         podMonitorSelectorNilUsesHelmValues     = false
       }
     }
-    alertmanager = { enabled = true }
+    alertmanager = merge(
+      { enabled = true },
+      var.alert_webhook_url == null ? {} : {
+        config = {
+          route = {
+            receiver        = "team-webhook"
+            group_by        = ["alertname", "severity"]
+            group_wait      = "10s"
+            group_interval  = "1m"
+            repeat_interval = "1h"
+          }
+          receivers = [{
+            name = "team-webhook"
+            webhook_configs = [{
+              url           = var.alert_webhook_url
+              send_resolved = true
+              max_alerts    = 10
+            }]
+          }]
+        }
+      }
+    )
   })]
 }
 

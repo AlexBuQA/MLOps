@@ -10,6 +10,17 @@ variable "grafana_admin_password" {
     error_message = "Grafana admin password must contain at least 16 characters."
   }
 }
+variable "alert_webhook_url" {
+  type        = string
+  sensitive   = true
+  nullable    = true
+  default     = null
+  description = "Optional HTTPS webhook for externally verifiable Alertmanager delivery"
+  validation {
+    condition     = var.alert_webhook_url == null || can(regex("^https://", var.alert_webhook_url))
+    error_message = "Alert webhook URL must use HTTPS."
+  }
+}
 variable "prometheus_chart_version" {
   type    = string
   default = "65.8.1"
