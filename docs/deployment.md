@@ -45,7 +45,7 @@ Production аналогично. KMS key выдается через `yandex_kms
 yc managed-kubernetes cluster get-credentials credit-scoring-staging --external
 ```
 
-Установите `enable_monitoring=true`, передайте `TF_VAR_grafana_admin_password` через защищенную переменную и повторите apply. Helm ставит kube-prometheus-stack, Loki с log-based ruler alerts и Promtail. Для SingleBinary Loki правила создаются через ConfigMap с меткой `loki_rule`, который обнаруживает штатный sidecar: поле `loki.rulerConfig.rules` не поддерживается Loki. В небольшом staging отключены `chunksCache`, `resultsCache` и `lokiCanary`, а ресурсы SingleBinary и sidecar ограничены явно.
+Установите `enable_monitoring=true`, передайте `TF_VAR_grafana_admin_password` через защищенную переменную и повторите apply. Helm ставит kube-prometheus-stack, Loki с log-based ruler alerts и Promtail. Для SingleBinary Loki правила создаются через ConfigMap с меткой `loki_rule`, который обнаруживает штатный sidecar: поле `loki.rulerConfig.rules` не поддерживается Loki. В небольшом staging отключены `chunksCache`, `resultsCache` и `lokiCanary`, а ресурсы SingleBinary и sidecar ограничены явно. Зависящий от canary Helm test также отключен через `test.enabled=false`; фактическая проверка Loki выполняется отдельно через Promtail и LogQL.
 
 ## 5. Секреты и приложение
 

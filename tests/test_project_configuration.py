@@ -77,6 +77,7 @@ def test_terraform_module_contract():
 def test_loki_single_binary_uses_sidecar_rules_and_bounded_resources():
     monitoring = (ROOT / "infrastructure/modules/monitoring/main.tf").read_text(encoding="utf-8")
     assert "lokiCanary   = { enabled = false }" in monitoring
+    assert "test         = { enabled = false }" in monitoring
     assert "resultsCache = { enabled = false }" in monitoring
     assert "chunksCache  = { enabled = false }" in monitoring
     assert "extraObjects = [{" in monitoring

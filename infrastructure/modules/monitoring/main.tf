@@ -51,6 +51,7 @@ resource "helm_release" "loki" {
     write        = { replicas = 0 }
     backend      = { replicas = 0 }
     lokiCanary   = { enabled = false }
+    test         = { enabled = false }
     resultsCache = { enabled = false }
     chunksCache  = { enabled = false }
     sidecar = {
