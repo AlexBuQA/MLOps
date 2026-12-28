@@ -1,5 +1,14 @@
 # Промышленное развертывание кредитной скоринговой системы с полным MLOps-циклом
 
+<!-- PRODUCTION-STATUS:START -->
+## Статус production-развёртывания
+
+> **28.12.2026:** Staging и CI/CD работают. Production-инфраструктура создана, но внешний Kubernetes API управляемого кластера пока недоступен из разрешённой администраторской сети. Причина расследуется совместно с поддержкой Yandex Cloud: [обращение CF086404](https://support.yandex.cloud/tickets/CF086404).
+>
+> Production rollout, production acceptance evidence и production observability будут выполнены после восстановления подключения к API. Production workload ещё не развёрнут; работающий staging этой проблемой не затронут.
+<!-- PRODUCTION-STATUS:END -->
+
+
 Итоговый проект по дисциплине «Автоматизация процессов доставки и развертывания моделей машинного обучения».
 
 Автор: **Александра Бужор**. Стек: PyTorch, ONNX Runtime, FastAPI, DVC, Docker, Kubernetes, Terraform / Yandex Cloud, GitHub Actions, Prometheus, Grafana, Loki, Evidently AI, Airflow, MLflow, Redis.
