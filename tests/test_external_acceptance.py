@@ -55,9 +55,9 @@ def test_external_notification_requires_receiver_evidence(tmp_path):
     assert receiver.accepted_alertnames(payload) == ["CreditScoringAcceptanceTest"]
 
 
-def test_acceptance_is_pending_without_external_evidence():
+def test_acceptance_is_pending_without_external_evidence(tmp_path):
     module = load_module("acceptance_test", ROOT / "scripts/deploy/collect_acceptance.py")
-    checks = module.evaluate(ROOT, github_actions=False)
+    checks = module.evaluate(tmp_path, github_actions=False)
     assert checks["cloud_cpu_benchmark"] is False
     assert checks["gpu_benchmark"] is False
     assert checks["github_actions_run"] is False
