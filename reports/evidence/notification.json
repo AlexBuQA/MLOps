@@ -1,0 +1,5 @@
+{
+  "received": true,
+  "alertname": "CreditScoringAcceptanceTest",
+  "receiver": "webhook.site"
+}
