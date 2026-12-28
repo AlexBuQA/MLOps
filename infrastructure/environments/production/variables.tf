@@ -57,7 +57,7 @@ variable "cpu_min_nodes" {
 }
 variable "cpu_max_nodes" {
   type    = number
-  default = 10
+  default = 4
 }
 variable "cpu_cores" {
   type    = number
