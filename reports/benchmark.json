@@ -1,10 +1,10 @@
 {
-  "created_at": "2026-12-20T20:42:41.332142+00:00",
+  "created_at": "2026-12-28T02:10:55.384450+00:00",
   "environment": {
-    "platform": "Linux-6.18.62-x86_64-with-glibc2.36",
+    "platform": "Linux-5.15.0-208-generic-x86_64-with-glibc2.41",
     "cpu": "x86_64",
     "logical_cpus": 2,
-    "memory_gib": 3.9122772216796875,
+    "memory_gib": 3.8191680908203125,
     "torch": "2.13.0+cpu",
     "onnxruntime": "1.32.0",
     "gpu_status": "CUDA недоступна; GPU-замеры не выполнялись"
@@ -63,92 +63,92 @@
       "pytorch": [
         {
           "batch_size": 1,
-          "latency_p50_ms": 0.030890499601810006,
-          "latency_p95_ms": 0.03381895003258251,
-          "latency_p99_ms": 0.05762650955148277,
-          "latency_mean_ms": 0.03239046657957564,
-          "throughput_samples_per_second": 30560.44805788456,
+          "latency_p50_ms": 0.0884094999946683,
+          "latency_p95_ms": 0.10521205000202369,
+          "latency_p99_ms": 0.11736939998058916,
+          "latency_mean_ms": 0.0907928666663338,
+          "throughput_samples_per_second": 10934.634214615045,
           "repetitions": 30
         },
         {
           "batch_size": 32,
-          "latency_p50_ms": 0.04255500016370206,
-          "latency_p95_ms": 0.04427949975251977,
-          "latency_p99_ms": 0.04703490006249922,
-          "latency_mean_ms": 0.042732033337718654,
-          "throughput_samples_per_second": 744982.427106795,
+          "latency_p50_ms": 0.11508249997405073,
+          "latency_p95_ms": 0.12431695000429954,
+          "latency_p99_ms": 0.12776921000750008,
+          "latency_mean_ms": 0.11570530000047559,
+          "throughput_samples_per_second": 275197.40397237113,
           "repetitions": 30
         },
         {
           "batch_size": 128,
-          "latency_p50_ms": 0.052740000228368444,
-          "latency_p95_ms": 0.058194549637846635,
-          "latency_p99_ms": 0.061464889822673285,
-          "latency_mean_ms": 0.05320276656372395,
-          "throughput_samples_per_second": 2398018.636847111,
+          "latency_p50_ms": 0.13013000000228203,
+          "latency_p95_ms": 5.293710099979868,
+          "latency_p99_ms": 7.585168019999174,
+          "latency_mean_ms": 0.940557633333583,
+          "throughput_samples_per_second": 135927.94289850583,
           "repetitions": 30
         }
       ],
       "onnx": [
         {
           "batch_size": 1,
-          "latency_p50_ms": 0.005880000117031159,
-          "latency_p95_ms": 0.006371999916154891,
-          "latency_p99_ms": 0.006411299500541645,
-          "latency_mean_ms": 0.005933666640582184,
-          "throughput_samples_per_second": 164086.85656628833,
+          "latency_p50_ms": 0.017242500007341732,
+          "latency_p95_ms": 0.020453150000321326,
+          "latency_p99_ms": 0.03138284001295234,
+          "latency_mean_ms": 0.01824800000349569,
+          "throughput_samples_per_second": 53467.45347252335,
           "repetitions": 30
         },
         {
           "batch_size": 32,
-          "latency_p50_ms": 0.009554999905958539,
-          "latency_p95_ms": 0.011152499473610078,
-          "latency_p99_ms": 0.019420499384068545,
-          "latency_mean_ms": 0.010170633322559297,
-          "throughput_samples_per_second": 3098973.4655169095,
+          "latency_p50_ms": 0.0287699999717006,
+          "latency_p95_ms": 0.03288245002579515,
+          "latency_p99_ms": 0.0342823200071507,
+          "latency_mean_ms": 0.028881466668432648,
+          "throughput_samples_per_second": 1091603.7478325637,
           "repetitions": 30
         },
         {
           "batch_size": 128,
-          "latency_p50_ms": 0.014740000551682897,
-          "latency_p95_ms": 0.015009500020823907,
-          "latency_p99_ms": 0.015163600091909757,
-          "latency_mean_ms": 0.01477773327375568,
-          "throughput_samples_per_second": 8573323.11564955,
+          "latency_p50_ms": 0.048641000034876924,
+          "latency_p95_ms": 0.05252289998622926,
+          "latency_p99_ms": 0.09441213000570775,
+          "latency_mean_ms": 0.05097976666661452,
+          "throughput_samples_per_second": 2479590.196096787,
           "repetitions": 30
         }
       ],
       "onnx_int8": [
         {
           "batch_size": 1,
-          "latency_p50_ms": 0.008019999768293928,
-          "latency_p95_ms": 0.008454000226265634,
-          "latency_p99_ms": 0.013736900300500572,
-          "latency_mean_ms": 0.008315999972789237,
-          "throughput_samples_per_second": 118259.22410680095,
+          "latency_p50_ms": 0.022804499991480043,
+          "latency_p95_ms": 0.02644675000169627,
+          "latency_p99_ms": 0.026926379995870775,
+          "latency_mean_ms": 0.02317263333300919,
+          "throughput_samples_per_second": 42397.07403756642,
           "repetitions": 30
         },
         {
           "batch_size": 32,
-          "latency_p50_ms": 0.011170000107085798,
-          "latency_p95_ms": 0.011633999747573398,
-          "latency_p99_ms": 0.015631800088158346,
-          "latency_mean_ms": 0.011401333328346178,
-          "throughput_samples_per_second": 2774245.749570871,
+          "latency_p50_ms": 0.03799799998205344,
+          "latency_p95_ms": 0.03963600000247424,
+          "latency_p99_ms": 0.06572607000009614,
+          "latency_mean_ms": 0.03935626666589087,
+          "throughput_samples_per_second": 803348.6248399832,
           "repetitions": 30
         },
         {
           "batch_size": 128,
-          "latency_p50_ms": 0.018325000382901635,
-          "latency_p95_ms": 0.01867050000328163,
-          "latency_p99_ms": 0.018918800133178593,
-          "latency_mean_ms": 0.01837499997539756,
-          "throughput_samples_per_second": 6918794.261990597,
+          "latency_p50_ms": 0.0671359999842025,
+          "latency_p95_ms": 0.07035485000415063,
+          "latency_p99_ms": 0.0965549800258714,
+          "latency_mean_ms": 0.0679725999987113,
+          "throughput_samples_per_second": 1865546.5614049886,
           "repetitions": 30
         }
       ]
     }
   },
-  "peak_rss_mib": 18.078125,
+  "peak_rss_mib": 17.9296875,
   "recommendation": "Базовый вариант: 2–4 vCPU и 2–4 GiB RAM на backend-pod, 2 реплики, HPA по CPU 60% и по необходимости RPS. Для небольшой NN сначала используйте ONNX Runtime на CPU; INT8 применяйте как candidate после A/B-проверки, поскольку выигрыш latency зависит от процессора и размера batch. GPU выделяйте только после измеренного превышения CPU latency SLO."
 }

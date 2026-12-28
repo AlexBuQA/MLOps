@@ -1,12 +1,15 @@
 # Сводная матрица CPU/GPU benchmark
 
-Обновлено: 2026-12-20T20:46:23.184930+00:00. В таблицу попадают только фактические запуски `benchmark_instance.py`.
+Обновлено: 2026-12-28T02:10:56.079239+00:00. В таблицу попадают только фактические запуски `benchmark_instance.py`.
 
 | Instance | Device | Runtime | Batch=1 p95, мс | Throughput, объектов/с | Источник |
 |---|---|---|---:|---:|---|
 | local-cpu-2vcpu | CPU | pytorch | 0.033 | 31165.6 | `reports/instances/local-cpu-2vcpu.json` |
 | local-cpu-2vcpu | CPU | onnx | 0.007 | 150594.8 | `reports/instances/local-cpu-2vcpu.json` |
 | local-cpu-2vcpu | CPU | onnx_int8 | 0.009 | 7036.5 | `reports/instances/local-cpu-2vcpu.json` |
+| yc-staging-cpu-2vcpu | CPU | pytorch | 0.105 | 10934.6 | `reports/instances/yc-staging-cpu-2vcpu.json` |
+| yc-staging-cpu-2vcpu | CPU | onnx | 0.020 | 53467.5 | `reports/instances/yc-staging-cpu-2vcpu.json` |
+| yc-staging-cpu-2vcpu | CPU | onnx_int8 | 0.026 | 42397.1 | `reports/instances/yc-staging-cpu-2vcpu.json` |
 
 ## Как добавить инстанс
 
