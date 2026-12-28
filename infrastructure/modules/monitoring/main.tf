@@ -30,6 +30,11 @@ resource "helm_release" "prometheus" {
     alertmanager = merge(
       { enabled = true },
       var.alert_webhook_url == null ? {} : {
+        alertmanagerSpec = {
+          configSecret = "alertmanager-kube-prometheus-stack-alertmanager"
+        }
+      },
+      var.alert_webhook_url == null ? {} : {
         config = {
           route = {
             receiver        = "team-webhook"
@@ -38,14 +43,17 @@ resource "helm_release" "prometheus" {
             group_interval  = "1m"
             repeat_interval = "1h"
           }
-          receivers = [{
-            name = "team-webhook"
-            webhook_configs = [{
-              url           = var.alert_webhook_url
-              send_resolved = true
-              max_alerts    = 10
-            }]
-          }]
+          receivers = [
+            { name = "null" },
+            {
+              name = "team-webhook"
+              webhook_configs = [{
+                url           = var.alert_webhook_url
+                send_resolved = true
+                max_alerts    = 10
+              }]
+            }
+          ]
         }
       }
     )

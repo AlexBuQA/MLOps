@@ -95,6 +95,8 @@ def test_alertmanager_webhook_is_optional_sensitive_and_https():
     assert 'regex("^https://", var.alert_webhook_url)' in module_variables
     assert "sensitive   = true" in module_variables
     assert "url           = var.alert_webhook_url" in monitoring
+    assert 'configSecret = "alertmanager-kube-prometheus-stack-alertmanager"' in monitoring
+    assert '{ name = "null" },' in monitoring
     for environment in ["staging", "production"]:
         root = ROOT / f"infrastructure/environments/{environment}"
         variables = (root / "variables.tf").read_text(encoding="utf-8")
