@@ -1,14 +1,14 @@
 {
-  "created_at": "2026-12-27T20:18:09.539219+00:00",
+  "created_at": "2026-12-28T00:25:53.667253+00:00",
   "status": "pending_external_evidence",
   "maximal_criteria_evidence_complete": false,
   "checks": {
-    "staging_terraform_plan": false,
-    "staging_terraform_apply": false,
-    "staging_kubernetes_rollout": false,
-    "staging_smoke": false,
-    "staging_hpa": false,
-    "staging_redis_policy": false,
+    "staging_terraform_plan": true,
+    "staging_terraform_apply": true,
+    "staging_kubernetes_rollout": true,
+    "staging_smoke": true,
+    "staging_hpa": true,
+    "staging_redis_policy": true,
     "production_terraform_plan": false,
     "production_terraform_apply": false,
     "production_kubernetes_rollout": false,
@@ -26,12 +26,6 @@
     "github_actions_run": true
   },
   "missing_evidence": [
-    "staging_terraform_plan",
-    "staging_terraform_apply",
-    "staging_kubernetes_rollout",
-    "staging_smoke",
-    "staging_hpa",
-    "staging_redis_policy",
     "production_terraform_plan",
     "production_terraform_apply",
     "production_kubernetes_rollout",
@@ -50,6 +44,6 @@
     "kubernetes_kind": false,
     "observability_local": false
   },
-  "github_run_id": "52162044433",
-  "github_run_url": "https://github.com/AlexBuQA/MLOps/actions/runs/52162044433"
+  "github_run_id": "52189592532",
+  "github_run_url": "https://github.com/AlexBuQA/MLOps/actions/runs/52189592532"
 }
